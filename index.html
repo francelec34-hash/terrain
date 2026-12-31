@@ -77,6 +77,7 @@ body:has(#horsligne[style*=block]) #msg{bottom:calc(52px + env(safe-area-inset-b
 .meteo{display:flex;align-items:center;gap:12px}.meteo .ico{font-size:40px}.meteo b{font-size:22px}
 .mot{background:var(--bleu);color:#fff;border-radius:14px;padding:14px;margin-bottom:12px;font-size:15px}.mot b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin-bottom:4px}
 .confetti{position:fixed;top:-40px;z-index:60;font-size:26px;pointer-events:none;animation:tombe linear forwards}@keyframes tombe{to{transform:translateY(110vh) rotate(540deg)}}
+.mq{width:34px;height:34px;border-radius:9px;background:#fff;padding:2px;object-fit:contain;flex:none}.login .logo{display:block;width:62%;max-width:230px;margin:0 auto 14px}
 </style>
 </head>
 <body>
@@ -105,10 +106,10 @@ const departs=()=>lire('terrainDeparts',{}); // id évènement → heure de dép
 /* ---------- connexion ---------- */
 let choix='';
 async function connexion(){
-  $('#haut').innerHTML='<div class="l1"><h1>Francelec Terrain</h1></div>';
+  $('#haut').innerHTML='<div class="l1"><img src="marque.png" class="mq" alt=""><h1>Francelec Terrain</h1></div>';
   $('#app').innerHTML='<p class="vide">Chargement…</p>';
   let noms=[];try{noms=await appel('noms')}catch(e){$('#app').innerHTML='<p class="vide">Pas de connexion. Réessaie.</p>';return}
-  const draw=()=>{$('#app').innerHTML=`<div class="login"><h2>Qui es-tu ?</h2><div class="noms">${noms.map(p=>`<button data-nom="${esc(p.nom)}" class="${choix===p.nom?'on':''}" style="${p.coul&&choix!==p.nom?'border-color:'+p.coul:''}">${esc(p.nom)}</button>`).join('')}</div>
+  const draw=()=>{$('#app').innerHTML=`<div class="login"><img src="logo.png" class="logo" alt="Francelec"><h2>Qui es-tu ?</h2><div class="noms">${noms.map(p=>`<button data-nom="${esc(p.nom)}" class="${choix===p.nom?'on':''}" style="${p.coul&&choix!==p.nom?'border-color:'+p.coul:''}">${esc(p.nom)}</button>`).join('')}</div>
 ${choix?`<label>Ton code</label><input id="code" type="password" inputmode="numeric" autocomplete="one-time-code"><button class="go" data-a="login">Entrer</button>`:''}</div>`;
     if(choix)setTimeout(()=>$('#code')?.focus(),50)};
   draw();
@@ -127,7 +128,7 @@ async function charger(silence){
   try{S.data=await api('journee',AUTH.nom,S.d);draw();if(S.d===auj())prechargerJours(AUTH.nom,AUTH.code)}catch(e){if(!/Code incorrect|Trop d|Connecte-toi/.test(e.message))$('#app').innerHTML=`<p class="vide">Planning pas chargé : ${esc(e.message)}<br><br><button class="btn2" data-a="recharger">Réessayer</button></p>`}
 }
 function entete(){
-  $('#haut').innerHTML=`<div class="l1"><h1>${esc(AUTH?.nom||'')}</h1><button data-a="recharger" aria-label="Actualiser">↻</button><button data-a="sortir">Changer</button></div>
+  $('#haut').innerHTML=`<div class="l1"><img src="marque.png" class="mq" alt=""><h1>${esc(AUTH?.nom||'')}</h1><button data-a="recharger" aria-label="Actualiser">↻</button><button data-a="sortir">Changer</button></div>
 ${S.vue==='accueil'?'':`<div class="jour"><button data-a="jm" aria-label="Jour d'avant">‹</button><b>${S.d===auj()?'Aujourd’hui, ':''}${esc(frJour(S.d))}</b><button data-a="jp" aria-label="Jour d'après">›</button></div>`}
 ${S.form?'':`<div class="tabs"><button data-a="accueil" class="${S.vue==='accueil'?'on':''}">Accueil</button><button data-a="liste" class="${S.vue==='liste'?'on':''}">Liste</button><button data-a="carte" class="${S.vue==='carte'?'on':''}">Carte</button><button data-a="heures" class="${S.vue==='heures'?'on':''}">Mes heures</button></div>`}`;
 }

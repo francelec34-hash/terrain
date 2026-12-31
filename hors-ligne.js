@@ -33,7 +33,7 @@ async function viderFile(){
 addEventListener('online',viderFile);addEventListener('offline',bandeau);setInterval(viderFile,60000);
 /* ---- l'appel utilisé par l'appli ---- */
 async function appel(fn,...args){
-  const cle=fn==='journee'?'j_'+args[0]+'_'+args[1]:fn==='materielConnu'?'mat':fn==='noms'?'noms':null;
+  const cle=fn==='journee'?'j_'+args[0]+'_'+args[1]:fn==='materielConnu'?'mat':fn==='noms'?'noms':fn==='accueil'?'acc':null;
   if(fn==='commencer'){const o=args[0]||{};o.rid=o.rid||nouvelId();o.quand=o.quand||new Date().toISOString();
     try{const r=await appelReseau(fn,args);return r}catch(e){if(!e.horsLigne)throw e;
       await BD.ajouter({fn,args});bandeau();

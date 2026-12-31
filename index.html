@@ -78,6 +78,7 @@ body:has(#horsligne[style*=block]) #msg{bottom:calc(52px + env(safe-area-inset-b
 .mot{background:var(--bleu);color:#fff;border-radius:14px;padding:14px;margin-bottom:12px;font-size:15px}.mot b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin-bottom:4px}
 .confetti{position:fixed;top:-40px;z-index:60;font-size:26px;pointer-events:none;animation:tombe linear forwards}@keyframes tombe{to{transform:translateY(110vh) rotate(540deg)}}
 .mq{width:34px;height:34px;border-radius:9px;background:#fff;padding:2px;object-fit:contain;flex:none}.login .logo{display:block;width:62%;max-width:230px;margin:0 auto 14px}
+.rech{display:flex;gap:8px}.rech input{flex:1;margin:0}.rech button{border:0;border-radius:10px;background:var(--bleu);color:#fff;font-weight:700;padding:0 14px;min-height:44px}
 </style>
 </head>
 <body>
@@ -129,7 +130,7 @@ async function charger(silence){
 }
 function entete(){
   $('#haut').innerHTML=`<div class="l1"><img src="marque.png" class="mq" alt=""><h1>${esc(AUTH?.nom||'')}</h1><button data-a="recharger" aria-label="Actualiser">↻</button><button data-a="sortir">Changer</button></div>
-${S.vue==='accueil'?'':`<div class="jour"><button data-a="jm" aria-label="Jour d'avant">‹</button><b>${S.d===auj()?'Aujourd’hui, ':''}${esc(frJour(S.d))}</b><button data-a="jp" aria-label="Jour d'après">›</button></div>`}
+${S.vue==='accueil'||S.vue==='cherche'?'':`<div class="jour"><button data-a="jm" aria-label="Jour d'avant">‹</button><b>${S.d===auj()?'Aujourd’hui, ':''}${esc(frJour(S.d))}</b><button data-a="jp" aria-label="Jour d'après">›</button></div>`}
 ${S.form?'':`<div class="tabs"><button data-a="accueil" class="${S.vue==='accueil'?'on':''}">Accueil</button><button data-a="liste" class="${S.vue==='liste'?'on':''}">Liste</button><button data-a="carte" class="${S.vue==='carte'?'on':''}">Carte</button><button data-a="heures" class="${S.vue==='heures'?'on':''}">Mes heures</button></div>`}`;
 }
 const evs=()=>(S.data?.ev||[]);
@@ -139,6 +140,7 @@ function draw(){
   if(S.form)return drawForm();
   const D=S.data;if(!D)return;
   if(S.vue==='accueil')return drawAccueil();
+  if(S.vue==='cherche')return drawRecherche();
   if(S.vue==='carte')return drawCarte();
   if(S.vue==='heures')return drawHeures();
   if(S.vue==='hist')return drawHist();
@@ -236,6 +238,7 @@ function drawAccueil(){
   else if(now.getDay()===5&&hr>=12)sous+=' · bientôt le week-end 💪';
   const prenom=(AUTH?.nom||'').split(' ')[0];
   let h=`<div class="acc"><div class="salut"><h2>${esc(salut)} ${esc(prenom)} 👋</h2><p class="cap">${esc(sous)}</p></div>`;
+  h+=`<div class="bloc"><h3>🔎 Historique d’un client</h3><div class="rech"><input id="rq" type="search" placeholder="Nom, adresse, ville ou n° de BI" enterkeyhint="search" autocomplete="off"><button data-a="chercher">Chercher</button></div></div>`;
   const ev=A?.ev||[],miens=ev.filter(x=>x.moi&&x.dans===0);
   miens.forEach(x=>{h+=`<div class="fete"><div class="big">${x.type==='anniv'?'🎂':'🎉'}</div><h2>${x.type==='anniv'?'Joyeux anniversaire':'Bonne fête'} ${esc(prenom)} !</h2><div>Toute l’équipe Francelec te le souhaite 🥳</div></div>`});
   if(miens.length)setTimeout(confettis,300);
@@ -257,6 +260,22 @@ function drawAccueil(){
   const n=Math.floor((new Date(k+'T12:00:00')-new Date(k.slice(0,4)+'-01-01T12:00:00'))/864e5);
   h+=`<div class="mot"><b>Le mot du jour</b>${esc(MOTS[n%MOTS.length])}</div></div>`;
   $('#app').innerHTML=h;
+  const rq=$('#rq');if(rq)rq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lancerRecherche(rq.value)}};
+}
+async function lancerRecherche(q){q=String(q||'').trim();if(q.length<3)return say('Tape au moins 3 lettres');
+  S.vue='cherche';S.rech={q,res:null,err:null};draw();
+  try{S.rech.res=await api('chercherClient',q)}catch(e){S.rech.err=e.message}
+  if(S.vue==='cherche'&&S.rech.q===q)draw()}
+function drawRecherche(){const R=S.rech;if(!R)return;
+  const dfr=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)?new Date(k+'T12:00:00').toLocaleDateString('fr-FR'):esc(k);
+  let h=`<button class="retour" data-a="accueil">‹ Retour à l’accueil</button><div class="bloc"><div class="rech"><input id="rq" type="search" value="${esc(R.q)}" enterkeyhint="search" autocomplete="off"><button data-a="chercher">Chercher</button></div></div>`;
+  if(R.err)h+=`<p class="vide">${esc(R.err)}</p>`;
+  else if(!R.res)h+='<p class="vide">Recherche dans l’historique…</p>';
+  else{const r=R.res;
+    if(r.rapports.length)h+=`<div class="hist"><h3>Comptes rendus de l’appli</h3>${r.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br><b>${esc(p.client)}</b> <span class="m">${esc(p.adresse)}</span><br>${esc(p.fait)}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le PDF</a>`:''}</div>`).join('')}</div>`;
+    h+=`<div class="hist"><h3>Esabora · ${r.total} résultat${r.total>1?'s':''}${r.total>r.esabora.length?' (les '+r.esabora.length+' plus récents)':''}</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}<br><b>${esc(p.client)}</b>${p.adresse?` <span class="m">· ${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. Essaie avec moins de mots (juste le nom, ou la ville).</p>'}</div>`}
+  $('#app').innerHTML=h;
+  const rq=$('#rq');if(rq)rq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lancerRecherche(rq.value)}};
 }
 
 /* ---------- mes heures ---------- */
@@ -286,7 +305,7 @@ function drawHist(){const H=S.hx;if(!H)return;const x=H.x,r=H.res;
   $('#app').innerHTML=`<button class="retour" data-a="liste">‹ Retour au planning</button>
 <div class="hist"><h3>${x.t?`<span class="badge ${esc(x.t)}">${esc(x.t)} ${esc(x.num)}</span>`:''}${esc(x.client||x.titre)}</h3><div class="note">${esc(x.adresse)}</div>${x.desc?`<p style="margin:8px 0 0"><b>Demande :</b> ${esc(x.desc)}</p>`:''}${x.tel?`<p style="margin:6px 0 0">📞 <a href="tel:${esc(x.tel.replace(/\s/g,''))}">${esc(x.tel)}</a>${x.contact?' – '+esc(x.contact):''}</p>`:''}</div>
 <div class="hist"><h3>Interventions déjà faites avec l’appli</h3>${r.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br>${esc(p.fait)}${p.materiel.length?`<br><span class="m">Matériel : ${esc(p.materiel.map(m=>(m.ref?m.ref+' ':'')+m.des+' ×'+m.qte).join(' · '))}</span>`:''}${p.devis?`<br><span class="m">Devis : ${esc(p.devis)}</span>`:''}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le compte rendu</a>`:''}</div>`).join('')||'<p class="note">Aucune pour l’instant.</p>'}</div>
-<div class="hist"><h3>Anciennes BI et affaires (Esabora)</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.t)} ${esc(p.num)}</b><br>${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. L’historique Esabora sera disponible quand les exports seront importés.</p>'}</div>`;
+<div class="hist"><h3>Anciennes BI et affaires (Esabora)</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.t)} ${esc(p.num)}</b><br>${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé dans Esabora pour ce client. Essaie la recherche depuis l’accueil avec juste le nom ou la ville.</p>'}</div>`;
 }
 
 /* ---------- actions ---------- */
@@ -417,6 +436,7 @@ async function clic(e){
   if(d.a==='recharger'){S.acc=null;S.accTente=null;return charger()}
   if(d.a==='sortir'){garder(null);S.data=null;S.form=null;choix='';return connexion()}
   if(d.a==='jm'||d.a==='jp'){S.d=plus(S.d,d.a==='jm'?-1:1);S.form=null;return charger()}
+  if(d.a==='chercher')return lancerRecherche($('#rq')?.value);
   if(d.a==='accueil'){S.vue='accueil';S.form=null;if(S.d!==auj()){S.d=auj();return charger()}return draw()}
   if(d.a==='liste'){S.vue='liste';S.form=null;return draw()}
   if(d.a==='carte'){S.vue='carte';return draw()}

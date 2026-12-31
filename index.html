@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#0b3a5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-192.png">
+<title>Francelec Terrain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Francelec Terrain">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--bleu:#0e3a5b;--bleu2:#1d5c8a;--terre:#c8e65a;--fond:#eef2f5;--carte:#fff;--txt:#10222f;--soft:#5b6f7d;--ligne:#d5dee5;--ok:#2e7d32;--warn:#e07b00;--bi:#1e88e5;--aff:#43a047}
+*{box-sizing:border-box}html,body{margin:0;background:var(--fond);color:var(--txt);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+header{position:sticky;top:0;z-index:5;background:var(--bleu);color:#fff;padding:10px 14px calc(10px) 14px}
+header .l1{display:flex;align-items:center;gap:10px}header h1{font-size:19px;margin:0;flex:1}header .l1 button{background:none;border:1px solid #fff5;color:#fff;border-radius:10px;padding:0 12px;min-height:38px}
+.jour{display:flex;align-items:center;gap:8px;margin-top:8px}.jour b{flex:1;text-align:center;text-transform:capitalize}.jour button{background:#ffffff1f;border:0;color:#fff;border-radius:10px;min-width:44px;min-height:38px;font-size:20px}
+.tabs{display:flex;gap:6px;margin-top:8px}.tabs button{flex:1;border:0;border-radius:10px;background:#ffffff1f;color:#fff;font-weight:600;min-height:38px}.tabs button.on{background:#fff;color:var(--bleu)}
+main{padding:12px 12px 90px;max-width:720px;margin:0 auto}
+.card{background:var(--carte);border-radius:14px;box-shadow:0 1px 3px #0002;margin-bottom:12px;overflow:hidden;border-left:6px solid var(--c,#039be5)}
+.card .h{padding:12px 14px 4px;display:flex;gap:10px;align-items:baseline}.card .h .n{width:26px;height:26px;border-radius:50%;background:var(--c,#039be5);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center;flex:none}
+.card .h .t{font-weight:700;font-size:17px;flex:1}.card .hr{color:var(--soft);font-size:14px;white-space:nowrap}
+.card .b{padding:0 14px 10px 50px;font-size:15px}.gps{display:flex;gap:8px;margin:8px 0 2px}.gps a{flex:1;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 6px;font-size:15px;color:#fff!important}.gps .waze{background:#33ccff;color:#0b2b3a!important}.gps .gmaps{background:#1a73e8}.card .b a{color:var(--bleu2)}.card .b .desc{color:var(--soft);font-size:14px;margin-top:4px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;color:#fff;background:#78909c;margin-right:6px;vertical-align:2px}.badge.BI{background:var(--bi)}.badge.AFF{background:var(--aff)}
+.etat{margin:0 14px 12px 50px;font-size:14px;font-weight:600}.etat.encours{color:var(--warn)}.etat.termine{color:var(--ok)}
+.act{display:flex;gap:8px;padding:0 14px 14px 50px;flex-wrap:wrap}.act button{flex:1;min-width:120px;border-radius:12px;border:2px solid var(--bleu);background:#fff;color:var(--bleu);font-weight:700}
+.act button.p{background:var(--bleu);color:#fff}.act button.go{background:var(--terre);border-color:var(--terre);color:#1c2400}
+.card.fini{opacity:.7}.card.prochain{box-shadow:0 0 0 3px var(--terre),0 1px 3px #0002}
+.bandeau{background:#fff7e0;border:1px solid #f0c36d;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}.bandeau button{margin-top:8px;width:100%;border:0;border-radius:10px;background:var(--warn);color:#fff;font-weight:700}
+.vide{text-align:center;color:var(--soft);padding:40px 10px}
+#carte{height:calc(100vh - 210px);min-height:320px;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px #0002}
+.sousCarte{display:flex;gap:8px;margin-top:10px}.sousCarte a{flex:1;text-align:center;background:var(--bleu);color:#fff;border-radius:12px;padding:11px;text-decoration:none;font-weight:700}
+.num{background:var(--c);color:#fff;border-radius:50%;width:28px;height:28px;display:grid;place-items:center;font-weight:700;border:2px solid #fff;box-shadow:0 1px 3px #0006}
+/* formulaire */
+.form{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px #0002}
+.form h2{font-size:18px;margin:0 0 2px}.form .sous{color:var(--soft);font-size:14px;margin-bottom:6px}
+label{display:block;font-weight:700;margin:16px 0 6px}.note{color:var(--soft);font-size:13px;font-weight:400}
+textarea,input[type=text],input[type=email],input[type=search],input[type=number]{width:100%;border:1.5px solid var(--ligne);border-radius:10px;padding:10px 12px;background:#fff;font-size:16px}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border:1.5px solid var(--ligne);background:#fff;border-radius:999px;padding:0 14px;min-height:40px}.chips button.on{background:var(--bleu);border-color:var(--bleu);color:#fff}
+.mat{display:grid;grid-template-columns:96px 1fr;gap:8px}.mat .ref{grid-column:1/-1}
+.ligneMat{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--ligne);padding:8px 0;font-size:15px}.ligneMat span{flex:1}.ligneMat b{white-space:nowrap}
+.ligneMat button{min-height:34px;border:0;background:#fde8e8;color:#b71c1c;border-radius:8px;padding:0 10px}
+.btn2{border:1.5px solid var(--bleu);color:var(--bleu);background:#fff;border-radius:10px;padding:0 14px;font-weight:700}.ligneBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.ligneBtns>*{flex:1}
+.sugg{border:1px solid var(--ligne);border-radius:10px;margin-top:4px;max-height:220px;overflow:auto;background:#fff}.sugg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--ligne);background:#fff;padding:8px 12px;min-height:40px;font-size:15px}
+.photos{display:flex;flex-wrap:wrap;gap:8px}.photos .ph{position:relative}.photos img{width:86px;height:86px;object-fit:cover;border-radius:8px;border:1px solid var(--ligne)}.photos .ph button{position:absolute;top:-8px;right:-8px;min-height:26px;width:26px;border-radius:50%;border:0;background:#b71c1c;color:#fff;padding:0}
+.addph{width:86px;height:86px;border:2px dashed var(--ligne);border-radius:8px;display:grid;place-items:center;color:var(--soft);font-size:30px;cursor:pointer}
+#sig{width:100%;height:180px;border:1.5px solid var(--ligne);border-radius:10px;touch-action:none;background:#fafcfd;display:block}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:10px}.check input{width:22px;height:22px}
+.envoyer{position:sticky;bottom:0;background:linear-gradient(transparent,var(--fond) 30%);padding:14px 0 calc(14px + env(safe-area-inset-bottom));pointer-events:none}.envoyer button{pointer-events:auto}
+.envoyer button{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--terre);color:#1c2400;font-weight:800;font-size:18px}
+.retour{border:0;background:none;color:var(--bleu2);font-weight:700;padding:0;margin-bottom:8px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;background:#10222f;color:#fff;border-radius:12px;padding:12px 14px;font-size:15px;display:none;text-align:center}
+.modal{position:fixed;inset:0;background:#0008;z-index:40;display:grid;place-items:end center;padding:12px}.modal>div{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:520px}
+.modal h3{margin:0 0 8px;font-size:18px}.modal .bs{display:flex;flex-direction:column;gap:8px;margin-top:14px}.modal .bs button{border-radius:12px;border:2px solid var(--bleu);background:#fff;color:var(--bleu);font-weight:700}.modal .bs button.p{background:var(--bleu);color:#fff}
+.login{max-width:420px;margin:30px auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px #0002}.login h2{margin-top:0}.login .noms{display:grid;grid-template-columns:1fr 1fr;gap:8px}.login .noms button{border:1.5px solid var(--ligne);background:#fff;border-radius:12px;font-weight:600}
+.login .noms button.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}.login input{margin-top:6px;letter-spacing:4px;text-align:center;font-size:22px}.login .go{width:100%;margin-top:14px;border:0;border-radius:12px;background:var(--bleu);color:#fff;font-weight:700;min-height:50px}
+.hist{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px #0002;margin-bottom:12px}.hist h3{margin:0 0 6px;font-size:16px}.hist .it{border-top:1px solid var(--ligne);padding:8px 0;font-size:14px}.hist .it b{font-size:15px}.hist .it .m{color:var(--soft)}
+.sem{display:flex;align-items:center;gap:8px;margin-bottom:10px}.sem b{flex:1;text-align:center}.sem button{border:1.5px solid var(--ligne);background:#fff;border-radius:10px;min-width:44px;font-size:18px}
+.jourH{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px #0001}.jourH .t{display:flex;justify-content:space-between;font-weight:700}.jourH .t span:first-child{text-transform:capitalize}.jourH .l{font-size:14px;border-top:1px solid var(--ligne);padding:6px 0;display:flex;gap:8px}.jourH .l span{flex:1}
+.totS{background:var(--bleu);color:#fff;border-radius:12px;padding:12px;display:flex;justify-content:space-between;font-weight:700;margin:10px 0}
+body:has(#horsligne[style*=block]) #msg{bottom:calc(52px + env(safe-area-inset-bottom))}
+#horsligne{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;background:#8a5300;color:#fff;text-align:center;font-weight:600;font-size:14px;padding:8px calc(8px + env(safe-area-inset-bottom)) ;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.ok{background:#fff;border-radius:14px;padding:22px;text-align:center;box-shadow:0 1px 3px #0002}.ok .big{font-size:46px}.ok a{color:var(--bleu2)}
+</style>
+</head>
+<body>
+<header id="haut"></header>
+<main id="app"><p class="vide">Chargement…</p></main>
+<div id="msg"></div>
+<div id="horsligne"></div>
+<script src="hors-ligne.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Connexion gardée à part de la feuille d'heures (la tablette et le bureau gardent la leur), reprise si le gars est déjà connecté avec son nom.
+let AUTH=null;try{AUTH=JSON.parse(localStorage.getItem('terrainFrancelec')||'null');if(!AUTH){const h=JSON.parse(localStorage.getItem('heuresFrancelec')||'null');if(h?.nom)AUTH=h}}catch{}
+const garder=a=>{AUTH=a;try{if(a){localStorage.setItem('terrainFrancelec',JSON.stringify(a));if(!localStorage.getItem('heuresFrancelec'))localStorage.setItem('heuresFrancelec',JSON.stringify(a))}else localStorage.removeItem('terrainFrancelec')}catch{}};
+const api=(fn,...a)=>appel(fn,...a,AUTH).catch(e=>{if(/Code incorrect|Trop d|Connecte-toi/.test(e?.message||'')){garder(null);connexion()}throw e});
+const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch{return d}};
+const ecrire=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let tMsg;const say=(t,ms=3500)=>{const m=$('#msg');m.textContent=t;m.style.display=t?'block':'none';clearTimeout(tMsg);if(t&&ms)tMsg=setTimeout(()=>m.style.display='none',ms)};
+const auj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const plus=(k,n)=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const frJour=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+const mn=m=>m>=60?Math.floor(m/60)+' h '+String(m%60).padStart(2,'0'):m+' min';
+const S={d:auj(),vue:'liste',data:null,form:null,busy:false};
+const departs=()=>lire('terrainDeparts',{}); // id évènement → heure de départ (ISO)
+
+/* ---------- connexion ---------- */
+let choix='';
+async function connexion(){
+  $('#haut').innerHTML='<div class="l1"><h1>Francelec Terrain</h1></div>';
+  $('#app').innerHTML='<p class="vide">Chargement…</p>';
+  let noms=[];try{noms=await appel('noms')}catch(e){$('#app').innerHTML='<p class="vide">Pas de connexion. Réessaie.</p>';return}
+  const draw=()=>{$('#app').innerHTML=`<div class="login"><h2>Qui es-tu ?</h2><div class="noms">${noms.map(p=>`<button data-nom="${esc(p.nom)}" class="${choix===p.nom?'on':''}" style="${p.coul&&choix!==p.nom?'border-color:'+p.coul:''}">${esc(p.nom)}</button>`).join('')}</div>
+${choix?`<label>Ton code</label><input id="code" type="password" inputmode="numeric" autocomplete="one-time-code"><button class="go" data-a="login">Entrer</button>`:''}</div>`;
+    if(choix)setTimeout(()=>$('#code')?.focus(),50)};
+  draw();
+  $('#app').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.nom){choix=b.dataset.nom;draw()}
+    else if(b.dataset.a==='login'){const code=$('#code').value.trim();if(!code)return;
+      try{const r=await appel('connexion',{nom:choix,code});if(r.role!=='tech')throw new Error('Code incorrect');garder({nom:choix,code});$('#app').onclick=null;$('#app').onkeydown=null;charger()}catch(e){say(e.message||'Code incorrect')}}};
+  $('#app').onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='code')$('#app [data-a=login]')?.click()};
+}
+
+/* ---------- planning du jour ---------- */
+async function charger(silence){
+  if(!AUTH?.nom)return connexion();
+  entete();
+  if(!silence)$('#app').innerHTML='<p class="vide">Chargement du planning…</p>';
+  try{S.data=await api('journee',AUTH.nom,S.d);draw();if(S.d===auj())prechargerJours(AUTH.nom,AUTH.code)}catch(e){if(!/Code incorrect|Trop d|Connecte-toi/.test(e.message))$('#app').innerHTML=`<p class="vide">Planning pas chargé : ${esc(e.message)}<br><br><button class="btn2" data-a="recharger">Réessayer</button></p>`}
+}
+function entete(){
+  $('#haut').innerHTML=`<div class="l1"><h1>${esc(AUTH?.nom||'')}</h1><button data-a="recharger" aria-label="Actualiser">↻</button><button data-a="sortir">Changer</button></div>
+<div class="jour"><button data-a="jm" aria-label="Jour d'avant">‹</button><b>${S.d===auj()?'Aujourd’hui, ':''}${esc(frJour(S.d))}</b><button data-a="jp" aria-label="Jour d'après">›</button></div>
+${S.form?'':`<div class="tabs"><button data-a="liste" class="${S.vue==='liste'?'on':''}">Liste</button><button data-a="carte" class="${S.vue==='carte'?'on':''}">Carte</button><button data-a="heures" class="${S.vue==='heures'?'on':''}">Mes heures</button></div>`}`;
+}
+const evs=()=>(S.data?.ev||[]);
+const prochain=()=>evs().find(x=>!x.journee&&x.etat==='afaire');
+function draw(){
+  entete();
+  if(S.form)return drawForm();
+  const D=S.data;if(!D)return;
+  if(S.vue==='carte')return drawCarte();
+  if(S.vue==='heures')return drawHeures();
+  if(S.vue==='hist')return drawHist();
+  const l=evs(),dep=departs(),p=prochain();
+  let h='';
+  if(D.pasAgenda)h+='<p class="vide">Aucun agenda trouvé à ton nom. Demande au bureau de le choisir.</p>';
+  else if(!l.length)h+='<p class="vide">Rien de prévu ce jour-là.</p>';
+  const m=D.iti?.mieux;
+  if(m&&S.d===auj()){const noms=m.ids.map(id=>{const i=l.findIndex(x=>x.id===id);return i+1});
+    h+=`<div class="bandeau">🚐 <b>Ordre plus court :</b> ${noms.join(' → ')} — environ ${m.gain} min de route en moins.<button data-a="mieux">Réorganiser mon agenda dans cet ordre</button></div>`}
+  h+=l.map((x,i)=>{
+    const enRoute=x.etat==='afaire'&&dep[x.id];
+    const etat=x.etat==='termine'?`<div class="etat termine">✓ Terminé à ${esc(x.finH)} – compte rendu envoyé</div>`:x.etat==='encours'?`<div class="etat encours">● Sur place depuis ${esc(x.arr)}${x.trajet?` · trajet ${mn(x.trajet)}`:''}</div>`:enRoute?`<div class="etat encours">🚐 En route depuis ${new Date(dep[x.id]).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</div>`:'';
+    const act=x.etat==='termine'?'':x.etat==='encours'?`<button class="go" data-fin="${esc(x.id)}">Terminer</button>`:`${enRoute?'':`<button data-part="${esc(x.id)}">Je pars</button>`}<button class="p" data-go="${esc(x.id)}">Commencer</button>`;
+    const dest=x.lat?x.lat+','+x.lng:'';
+    const waze=dest?`https://waze.com/ul?ll=${dest}&navigate=yes`:`https://waze.com/ul?q=${encodeURIComponent(x.adresse)}&navigate=yes`;
+    const gmaps=`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(x.adresse)}&travelmode=driving&dir_action=navigate`;
+    const nav=x.adresse?`📍 ${esc(x.adresse)}${x.etat==='termine'?'':`<div class="gps"><a class="waze" href="${waze}" target="_blank" rel="noopener">Waze</a><a class="gmaps" href="${gmaps}" target="_blank" rel="noopener">Google Maps</a></div>`}`:'<span class="note">Pas d’adresse dans l’agenda</span>';
+    return `<div class="card ${x.etat==='termine'?'fini':''} ${p&&p.id===x.id?'prochain':''}" style="--c:${esc(x.coul)}">
+<div class="h"><span class="n">${i+1}</span><span class="t">${x.t?`<span class="badge ${esc(x.t)}">${esc(x.t)} ${esc(x.num)}</span>`:''}${esc(x.client||x.titre)}</span><span class="hr">${x.journee?'Journée':esc(x.deb)+' – '+esc(x.fin)}</span></div>
+<div class="b">${nav}${x.tel?`<br>📞 <a href="tel:${esc(x.tel.replace(/\s/g,''))}">${esc(x.tel)}</a>${x.contact?' – '+esc(x.contact):''}`:''}${x.desc?`<div class="desc">${esc(x.desc)}</div>`:''}</div>
+${etat}<div class="act">${act}<button data-hist="${esc(x.id)}" style="flex-basis:100%;border-color:var(--ligne);color:var(--bleu2)">🗂 Historique du client</button></div></div>`}).join('');
+  $('#app').innerHTML=h;
+}
+
+/* ---------- carte ---------- */
+let carte=null;
+function decode(s){let i=0,lat=0,lng=0,o=[];while(i<s.length){for(const k of[0,1]){let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);const v=r&1?~(r>>1):r>>1;k?lng+=v:lat+=v}o.push([lat/1e5,lng/1e5])}return o}
+function drawCarte(){
+  const D=S.data,l=evs(),dep=D.depot;
+  const ok=l.filter(x=>x.lat);
+  const arrets=l.filter(x=>x.adresse&&!x.journee&&x.etat!=='termine').map(x=>encodeURIComponent(x.adresse));
+  const gmaps=arrets.length?`https://www.google.com/maps/dir/${encodeURIComponent('7 rue du Gua, 34880 Lavérune')}/${arrets.join('/')}`:'';
+  $('#app').innerHTML=`<div id="carte"></div>${D.iti?`<p class="note" style="margin:8px 2px 0">Route prévue : environ ${mn(D.iti.total)} au total, retour au dépôt compris.</p>`:''}
+<div class="sousCarte">${gmaps?`<a href="${gmaps}" target="_blank" rel="noopener">Ouvrir le parcours dans Google Maps</a>`:''}</div>
+${ok.length<l.filter(x=>!x.journee).length?'<p class="note">Certaines interventions n’ont pas d’adresse reconnue et ne sont pas sur la carte.</p>':''}`;
+  if(typeof L==='undefined'){$('#carte').innerHTML='<p class="vide">Carte indisponible (pas de réseau ?)</p>';return}
+  carte&&carte.remove();
+  carte=L.map('carte',{zoomControl:true});
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(carte);
+  const pts=[];
+  if(dep){pts.push([dep.lat,dep.lng]);L.marker([dep.lat,dep.lng],{icon:L.divIcon({className:'',html:'<div class="num" style="--c:#0e3a5b">D</div>',iconSize:[28,28],iconAnchor:[14,14]})}).addTo(carte).bindPopup('Dépôt Francelec')}
+  l.forEach((x,i)=>{if(!x.lat)return;pts.push([x.lat,x.lng]);
+    L.marker([x.lat,x.lng],{icon:L.divIcon({className:'',html:`<div class="num" style="--c:${x.etat==='termine'?'#9e9e9e':esc(x.coul)}">${i+1}</div>`,iconSize:[28,28],iconAnchor:[14,14]})}).addTo(carte)
+      .bindPopup(`<b>${esc((x.t?x.t+' '+x.num+' – ':'')+(x.client||x.titre))}</b><br>${esc(x.deb)} – ${esc(x.fin)}<br>${esc(x.adresse)}`)});
+  if(D.iti?.trace)L.polyline(decode(D.iti.trace),{color:'#1d5c8a',weight:5,opacity:.8}).addTo(carte);
+  if(pts.length>1)carte.fitBounds(pts,{padding:[30,30]});else if(pts.length)carte.setView(pts[0],12);else carte.setView([43.59,3.8],10);
+  setTimeout(()=>carte.invalidateSize(),100);
+}
+
+/* ---------- mes heures ---------- */
+const lundiDe=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return plus(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),0)};
+const hfr=n=>String(Math.round(n*100)/100).replace('.',',')+' h';
+async function chargerHeures(){S.lundi=S.lundi||lundiDe(S.d);$('#app').innerHTML='<p class="vide">Chargement de tes heures…</p>';
+  try{S.mh=await api('mesHeures',S.lundi);if(S.vue==='heures')drawHeures()}catch(e){$('#app').innerHTML=`<p class="vide">Heures pas chargées : ${esc(e.message)}</p>`}}
+function drawHeures(){
+  if(!S.mh||S.mh.lundi!==(S.lundi||lundiDe(S.d)))return chargerHeures();
+  const M=S.mh,jours=[0,1,2,3,4,5,6].map(i=>plus(M.lundi,i));
+  const tot=M.heures.reduce((a,x)=>a+x.h,0),traj=M.heures.reduce((a,x)=>a+x.traj,0);
+  const lien='https://script.google.com/macros/s/AKfycbyJETWnOjZ6SOBs5z5_Gg0efjMkzPnmVVvBrjoArk-kDVRX5BFKscRuEJ8ou8BQ_iD_/exec';
+  $('#app').innerHTML=`<div class="sem"><button data-a="smoins" aria-label="Semaine d'avant">‹</button><b>Semaine ${M.semaine} · du ${new Date(M.lundi+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</b><button data-a="splus" aria-label="Semaine d'après">›</button></div>
+${jours.map((k,i)=>{const l=M.heures.filter(x=>x.d===k);if(!l.length&&i>4)return '';const t=l.reduce((a,x)=>a+x.h,0);
+  return `<div class="jourH"><div class="t"><span>${esc(frJour(k))}</span><span>${t?hfr(t):'–'}</span></div>${l.map(x=>`<div class="l"><span>${x.t&&x.t!=='AUTRE'?`<span class="badge ${esc(x.t)}">${esc(x.t)}</span>`:''}${esc(x.c)}${x.arr?` · ${esc(x.arr)}–${esc(x.dep)}`:''}${x.zone?` · zone ${esc(x.zone)}`:''}${x.avec?.length?` · avec ${esc(x.avec.join(', '))}`:''}${x.fini===false?' · <b>non terminé</b>':''}</span><b>${hfr(x.h)}</b></div>`).join('')||'<div class="l"><span class="note">Rien de saisi</span></div>'}</div>`}).join('')}
+<div class="totS"><span>Total de la semaine</span><span>${hfr(tot)}${traj?` + ${mn(traj)} de trajet`:''}</span></div>
+<a class="btn2" style="display:block;text-align:center;padding:12px;text-decoration:none" href="${lien}" target="_blank" rel="noopener">Ajouter ou corriger des heures (chantier, congé, formation…)</a>
+<p class="note" style="margin-top:8px">Les interventions terminées dans l’appli s’ajoutent toutes seules ici.</p>`;
+}
+
+/* ---------- historique client ---------- */
+async function ouvrirHist(id){const x=evs().find(e=>e.id===id);if(!x)return;S.vue='hist';S.hx={x,res:null};entete();$('#app').innerHTML='<p class="vide">Recherche de l’historique…</p>';
+  try{S.hx.res=await api('historique',{client:x.client,adresse:x.adresse,rid:x.rid});if(S.vue==='hist')drawHist()}catch(e){$('#app').innerHTML=`<p class="vide">Historique pas chargé : ${esc(e.message)}</p>`}}
+function drawHist(){const H=S.hx;if(!H)return;const x=H.x,r=H.res;
+  if(!r){$('#app').innerHTML='<p class="vide">Recherche de l’historique…</p>';return}
+  const dfr=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)?new Date(k+'T12:00:00').toLocaleDateString('fr-FR'):esc(k);
+  $('#app').innerHTML=`<button class="retour" data-a="liste">‹ Retour au planning</button>
+<div class="hist"><h3>${x.t?`<span class="badge ${esc(x.t)}">${esc(x.t)} ${esc(x.num)}</span>`:''}${esc(x.client||x.titre)}</h3><div class="note">${esc(x.adresse)}</div>${x.desc?`<p style="margin:8px 0 0"><b>Demande :</b> ${esc(x.desc)}</p>`:''}${x.tel?`<p style="margin:6px 0 0">📞 <a href="tel:${esc(x.tel.replace(/\s/g,''))}">${esc(x.tel)}</a>${x.contact?' – '+esc(x.contact):''}</p>`:''}</div>
+<div class="hist"><h3>Interventions déjà faites avec l’appli</h3>${r.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br>${esc(p.fait)}${p.materiel.length?`<br><span class="m">Matériel : ${esc(p.materiel.map(m=>(m.ref?m.ref+' ':'')+m.des+' ×'+m.qte).join(' · '))}</span>`:''}${p.devis?`<br><span class="m">Devis : ${esc(p.devis)}</span>`:''}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le compte rendu</a>`:''}</div>`).join('')||'<p class="note">Aucune pour l’instant.</p>'}</div>
+<div class="hist"><h3>Anciennes BI et affaires (Esabora)</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.t)} ${esc(p.num)}</b><br>${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. L’historique Esabora sera disponible quand les exports seront importés.</p>'}</div>`;
+}
+
+/* ---------- actions ---------- */
+function modal(titre,texte,boutons){return new Promise(ok=>{const d=document.createElement('div');d.className='modal';
+  d.innerHTML=`<div><h3>${esc(titre)}</h3><div>${texte}</div><div class="bs">${boutons.map((b,i)=>`<button data-i="${i}" class="${b.p?'p':''}">${esc(b.t)}</button>`).join('')}</div></div>`;
+  d.onclick=e=>{const b=e.target.closest('button[data-i]');if(b||e.target===d){d.remove();ok(b?boutons[+b.dataset.i].v:null)}};document.body.appendChild(d)})}
+async function commencer(id){
+  const x=evs().find(e=>e.id===id);if(!x||S.busy)return;
+  const p=prochain();
+  let decal=false;
+  if(S.d===auj()&&p&&p.id!==id&&!x.journee){
+    const v=await modal('Ce n’est pas le chantier prévu',`Tu commences <b>${esc(x.client||x.titre)}</b> alors que <b>${esc(p.client||p.titre)}</b> (${esc(p.deb)}) était prévu avant.<br><br>Je décale la suite de ton agenda ?`,
+      [{t:'Oui, décaler la suite de l’agenda',v:'oui',p:1},{t:'Non, juste commencer',v:'non'},{t:'Annuler',v:null}]);
+    if(!v)return;decal=v==='oui';
+  }else if(S.d!==auj()){const v=await modal('Ce n’est pas aujourd’hui','Cette intervention est prévue un autre jour. Commencer quand même ?',[{t:'Commencer',v:1,p:1},{t:'Annuler',v:0}]);if(!v)return}
+  S.busy=true;say('Enregistrement de l’arrivée…',0);
+  try{
+    const dp=departs();
+    const r=await api('commencer',{ev:x.id,t:x.t,num:x.num,titre:x.titre,client:x.client,adresse:x.adresse,depart:dp[x.id]||precedentFin()||''});
+    delete dp[x.id];ecrire('terrainDeparts',dp);
+    x.etat='encours';x.rid=r.rid;x.arr=r.arr;x.trajet=r.trajet||0;
+    if(decal){const reste=evs().filter(e=>!e.journee&&e.etat==='afaire'&&e.id!==x.id).map(e=>e.id);
+      try{const res=await api('decaler',AUTH.nom,S.d,[x.id,...reste],true);res.forEach(n=>{const e=evs().find(z=>z.id===n.id);if(e){e.deb=n.deb;e.fin=n.fin}});say('Agenda décalé ✓')}catch(e){say('Arrivée notée, mais agenda pas décalé : '+e.message,6000)}
+      draw();S.busy=false;return charger(true)}
+    else say('Arrivée notée à '+r.arr+(r.trajet?' · trajet '+mn(r.trajet):'')+(r.horsLigne?' (hors ligne, partira au retour du réseau)':''));
+    draw();
+  }catch(e){say('Pas enregistré : '+e.message,6000)}finally{S.busy=false}
+}
+function precedentFin(){ // si le gars n'a pas appuyé sur « Je pars », le trajet part de la fin de l'intervention d'avant
+  const f=evs().filter(e=>e.etat==='termine'&&e.finH).map(e=>e.finH).sort().pop();if(!f||S.d!==auj())return '';
+  const d=new Date();const [h,m]=f.split(':');d.setHours(+h,+m,0,0);return d.toISOString()}
+async function mieux(){
+  const m=S.data?.iti?.mieux;if(!m||S.busy)return;
+  const v=await modal('Réorganiser l’agenda ?','Les interventions pas encore commencées seront remises dans l’ordre le plus court, en gardant leur durée.',[{t:'Oui, réorganiser',v:1,p:1},{t:'Annuler',v:0}]);if(!v)return;
+  S.busy=true;say('Réorganisation…',0);
+  try{await api('decaler',AUTH.nom,S.d,m.ids,false);say('Agenda réorganisé ✓');S.busy=false;charger(true)}catch(e){say('Pas réorganisé : '+e.message,6000);S.busy=false}
+}
+
+/* ---------- compte rendu ---------- */
+let MAT=null;
+function ouvrirForm(id){
+  const x=evs().find(e=>e.id===id);if(!x)return;
+  const brouillon=lire('terrainCR_'+x.rid,null);
+  S.form=brouillon||{rid:x.rid,ev:x.id,fait:'',materiel:[],devis:'non',devisNote:'',fini:null,avec:[],photos:[],signataire:'',absent:false,mailClient:x.mail||'',signature:''};
+  S.form.x=x;window.scrollTo(0,0);draw();
+  if(!MAT)api('materielConnu').then(l=>{MAT=l}).catch(()=>{MAT=[]});
+}
+const garderBrouillon=()=>{const f={...S.form};delete f.x;ecrire('terrainCR_'+f.rid,f)};
+function drawForm(){
+  const f=S.form,x=f.x,equipe=(S.data?.equipe||[]).filter(n=>n!==AUTH.nom);
+  $('#app').innerHTML=`<button class="retour" data-a="fermerForm">‹ Retour au planning</button>
+<div class="form"><h2>${x.t?`<span class="badge ${esc(x.t)}">${esc(x.t)} ${esc(x.num)}</span>`:''}${esc(x.client||x.titre)}</h2><div class="sous">${esc(x.adresse)} · arrivé à ${esc(x.arr)}</div>
+<label for="fait">Travaux effectués</label><textarea id="fait" placeholder="Ce que tu as fait, ce que tu as constaté…">${esc(f.fait)}</textarea>
+<label>Matériel utilisé</label>
+<div class="mat"><input class="ref" id="mq" type="search" placeholder="Référence ou désignation (ex : disjoncteur 16A)" autocomplete="off"><input id="mqte" type="number" inputmode="decimal" min="0" step="any" value="1" aria-label="Quantité"><button class="btn2" data-a="addMat">Ajouter</button></div>
+<div id="sugg"></div>
+<div class="ligneBtns"><button class="btn2" data-a="rexel">🔎 Chercher sur Rexel</button></div>
+<div id="lmat">${f.materiel.map((l,i)=>`<div class="ligneMat"><span>${l.ref?`<b>${esc(l.ref)}</b> `:''}${esc(l.des)}</span><b>× ${esc(l.qte)}</b><button data-delmat="${i}">✕</button></div>`).join('')||'<p class="note">Aucun matériel ajouté.</p>'}</div>
+<label>Devis à faire ?</label><div class="chips"><button data-devis="non" class="${f.devis==='non'?'on':''}">Non</button><button data-devis="afaire" class="${f.devis==='afaire'?'on':''}">Oui, devis à faire</button></div>
+${f.devis==='afaire'?`<textarea id="devisNote" style="margin-top:8px;min-height:80px" placeholder="Ce qu'il faut chiffrer (matériel, travaux, mesures…)">${esc(f.devisNote)}</textarea>`:''}
+<label>L’intervention est</label><div class="chips"><button data-fini="true" class="${f.fini===true?'on':''}">Terminée</button><button data-fini="false" class="${f.fini===false?'on':''}">Pas terminée</button></div>
+${equipe.length?`<label>Avec qui ? <span class="note">(facultatif)</span></label><div class="chips">${equipe.map(n=>`<button data-avec="${esc(n)}" class="${f.avec.includes(n)?'on':''}">${esc(n)}</button>`).join('')}</div>`:''}
+<label>Photos <span class="note">(facultatif, 8 max)</span></label><div class="photos">${f.photos.map((p,i)=>`<div class="ph"><img src="${p}" alt="Photo ${i+1}"><button data-delph="${i}" aria-label="Retirer">✕</button></div>`).join('')}${f.photos.length<8?'<label class="addph" style="margin:0">+<input id="ph" type="file" accept="image/*" capture="environment" multiple hidden></label>':''}</div>
+<label>Signature du client</label>
+<label class="check" style="margin-top:0"><input type="checkbox" id="absent" ${f.absent?'checked':''}> Client absent</label>
+${f.absent?'':`<input type="text" id="signataire" placeholder="Nom de la personne qui signe" value="${esc(f.signataire)}" style="margin-top:8px"><canvas id="sig" style="margin-top:8px"></canvas><div class="ligneBtns"><button class="btn2" data-a="effacerSig">Effacer la signature</button></div>`}
+<label for="mail">Mail du client <span class="note">(pour lui envoyer le compte rendu, sinon il part seulement au bureau)</span></label><input type="email" id="mail" inputmode="email" placeholder="client@exemple.fr" value="${esc(f.mailClient)}">
+</div>
+<div class="envoyer"><button data-a="envoyer">Terminer et envoyer le compte rendu</button></div>`;
+  initSig();
+}
+function lireChamps(){const f=S.form;if(!f)return;
+  const v=id=>document.getElementById(id);
+  if(v('fait'))f.fait=v('fait').value;if(v('devisNote'))f.devisNote=v('devisNote').value;if(v('signataire'))f.signataire=v('signataire').value;if(v('mail'))f.mailClient=v('mail').value.trim();
+  garderBrouillon()}
+/* signature */
+let sigTrait=false;
+function initSig(){const c=$('#sig');if(!c)return;const r=c.getBoundingClientRect(),k=window.devicePixelRatio||1;c.width=r.width*k;c.height=r.height*k;
+  const g=c.getContext('2d');g.scale(k,k);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#10222f';
+  if(S.form.signature){const im=new Image();im.onload=()=>g.drawImage(im,0,0,r.width,r.height);im.src=S.form.signature}
+  let bas=false,last=null;const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{bas=true;last=pos(e);c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!bas)return;const p=pos(e);g.beginPath();g.moveTo(...last);g.lineTo(...p);g.stroke();last=p;sigTrait=true};
+  c.onpointerup=c.onpointercancel=()=>{if(!bas)return;bas=false;if(sigTrait){S.form.signature=exportSig(c);garderBrouillon()}}}
+function exportSig(c){const o=document.createElement('canvas');o.width=600;o.height=Math.round(600*c.height/c.width);const g=o.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height);g.drawImage(c,0,0,o.width,o.height);return o.toDataURL('image/png')}
+/* photos : réduites à 1280 px pour l'envoi */
+function reduire(file){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=1280,s=Math.min(1,m/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',0.72))};im.onerror=ko;im.src=r.result};r.onerror=ko;r.readAsDataURL(file)})}
+function suggestions(q){const s=$('#sugg');if(!s)return;q=q.trim().toLowerCase();if(q.length<2||!MAT?.length){s.innerHTML='';return}
+  const l=MAT.filter(m=>(m.ref+' '+m.des).toLowerCase().includes(q)).slice(0,8);
+  s.innerHTML=l.length?`<div class="sugg">${l.map(m=>`<button data-sug="${esc(JSON.stringify(m))}">${m.ref?`<b>${esc(m.ref)}</b> `:''}${esc(m.des)}</button>`).join('')}</div>`:''}
+function ajouterMat(m){const q=$('#mqte');const qte=String(q?.value||'1').replace('.',',');
+  if(!m){const t=$('#mq').value.trim();if(!t){say('Tape une référence ou une désignation');return}
+    const ref=/^[A-Z0-9][A-Z0-9\-\/.]{3,}$/i.test(t)&&/\d/.test(t)&&!/\s/.test(t)?t.toUpperCase():'';m={ref,des:ref?'':t}}
+  S.form.materiel.push({ref:m.ref||'',des:m.des||'',qte});lireChamps();drawForm()}
+async function envoyer(){
+  lireChamps();const f=S.form;
+  if(!f.fait.trim()){say('Écris ce que tu as fait');$('#fait').focus();return}
+  if(f.fini==null){say('Dis si l’intervention est terminée ou pas');return}
+  if(!f.absent&&!f.signature){say('Fais signer le client, ou coche « client absent »');return}
+  if(f.mailClient&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.mailClient)){say('Le mail du client n’a pas l’air bon');$('#mail').focus();return}
+  if(S.busy)return;S.busy=true;const b=$('[data-a=envoyer]');b.disabled=true;b.textContent='Envoi en cours…';
+  try{
+    const o={...f};delete o.x;
+    const r=await api('terminer',o,);
+    ecrire('terrainCR_'+f.rid,null);
+    if(r.horsLigne){const x=f.x;x.etat='termine';x.finH=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});S.form=null;entete();
+      const wa=['✅ '+(f.fini?'Terminé':'Pas terminé')+' : '+(x.t?x.t+' '+x.num+' – ':'')+(x.client||x.titre),x.adresse?'📍 '+x.adresse:'','👷 '+[AUTH.nom].concat(f.avec||[]).join(' + '),f.fait?'🛠 '+f.fait.slice(0,400):'',f.devis==='afaire'?'📝 Devis à faire'+(f.devisNote?' : '+f.devisNote.slice(0,200):''):''].filter(Boolean).join('\n');
+      $('#app').innerHTML=`<div class="ok"><div class="big">📶</div><h2>Compte rendu enregistré sur le téléphone</h2><p>${esc(x.t?x.t+' '+x.num:'')} – ${esc(x.client||x.titre)}</p><p>Il n’y a pas de réseau. Le compte rendu, le PDF, le mail et tes heures partiront <b>tout seuls</b> dès que le réseau revient. Tu peux continuer ta journée.</p>
+<a class="btn" href="https://wa.me/?text=${encodeURIComponent(wa)}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25D366;color:#fff;border-radius:12px;padding:14px;font-weight:700;text-decoration:none;margin-top:10px">Prévenir sur WhatsApp</a><p class="note" style="text-align:center">(WhatsApp enverra le message quand le réseau reviendra.)</p>
+<button class="btn2" data-a="liste" style="width:100%;margin-top:8px">Retour au planning</button></div>`;return}
+    const x=f.x;x.etat='termine';x.finH=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    S.form=null;entete();
+    $('#app').innerHTML=`<div class="ok"><div class="big">✓</div><h2>Compte rendu envoyé</h2><p>${esc(x.t?x.t+' '+x.num:'')} – ${esc(x.client||x.titre)}</p>
+<p>${/^Erreur/.test(r.envoye||'')?'⚠️ Le mail n’est pas parti : '+esc(r.envoye)+'. Le compte rendu est quand même enregistré.':r.mailClient?'Envoyé au client ('+esc(r.mailClient)+') et au bureau.':'Envoyé au bureau.'}</p>
+<p>${r.heuresOk?'Tes heures ont été ajoutées ('+String(r.heures).replace('.',',')+' h).':'⚠️ Les heures ne sont pas passées, pense à les saisir.'}</p>
+${r.devisSuivi==='ajouté'?'<p>📝 Le devis à faire a été ajouté au suivi des devis.</p>':''}
+${r.wa?`<a class="btn" href="https://wa.me/?text=${encodeURIComponent(r.wa)}" target="_blank" rel="noopener" style="display:block;text-align:center;background:#25D366;color:#fff;border-radius:12px;padding:14px;font-weight:700;text-decoration:none;margin-top:10px">Prévenir sur WhatsApp</a><p class="note" style="text-align:center">Choisis le groupe ou la personne, puis appuie sur Envoyer.</p>`:''}
+${r.pdf?`<p><a href="${esc(r.pdf)}" target="_blank" rel="noopener">Voir le PDF</a></p>`:''}<button class="btn2" data-a="liste" style="width:100%;margin-top:8px">Retour au planning</button></div>`;
+    api('journee',AUTH.nom,S.d).then(d=>{S.data=d}).catch(()=>{});
+  }catch(e){say('Pas envoyé : '+e.message+'. Rien n’est perdu, réessaie.',7000);b.disabled=false;b.textContent='Terminer et envoyer le compte rendu'}
+  finally{S.busy=false}
+}
+
+/* ---------- clics ---------- */
+async function clic(e){
+  const b=e.target.closest('button,[data-a]');if(!b)return;const d=b.dataset;
+  if(S.form&&!d.a?.match(/^(fermerForm)$/))lireChamps();
+  if(d.a==='recharger')return charger();
+  if(d.a==='sortir'){garder(null);S.data=null;S.form=null;choix='';return connexion()}
+  if(d.a==='jm'||d.a==='jp'){S.d=plus(S.d,d.a==='jm'?-1:1);S.form=null;return charger()}
+  if(d.a==='liste'){S.vue='liste';S.form=null;return draw()}
+  if(d.a==='carte'){S.vue='carte';return draw()}
+  if(d.a==='heures'){S.vue='heures';S.lundi=lundiDe(S.d);return draw()}
+  if(d.a==='smoins'||d.a==='splus'){S.lundi=plus(S.lundi,d.a==='smoins'?-7:7);return chargerHeures()}
+  if(d.hist)return ouvrirHist(d.hist);
+  if(d.a==='mieux')return mieux();
+  if(d.part){const dp=departs();dp[d.part]=new Date().toISOString();ecrire('terrainDeparts',dp);say('Bonne route ! Le trajet est compté.');return draw()}
+  if(d.go)return commencer(d.go);
+  if(d.fin)return ouvrirForm(d.fin);
+  if(!S.form)return;
+  const f=S.form;
+  if(d.a==='fermerForm'){lireChamps();S.form=null;return draw()}
+  if(d.a==='addMat')return ajouterMat();
+  if(d.sug)return ajouterMat(JSON.parse(d.sug));
+  if(d.delmat){f.materiel.splice(+d.delmat,1);garderBrouillon();return drawForm()}
+  if(d.a==='rexel'){const q=$('#mq').value.trim();window.open('https://www.rexel.fr/frx/search/?text='+encodeURIComponent(q||''),'_blank','noopener');return}
+  if(d.devis){f.devis=d.devis;garderBrouillon();return drawForm()}
+  if(d.fini){f.fini=d.fini==='true';garderBrouillon();return drawForm()}
+  if(d.avec){const i=f.avec.indexOf(d.avec);i<0?f.avec.push(d.avec):f.avec.splice(i,1);garderBrouillon();return drawForm()}
+  if(d.delph){f.photos.splice(+d.delph,1);garderBrouillon();return drawForm()}
+  if(d.a==='effacerSig'){f.signature='';sigTrait=false;garderBrouillon();return drawForm()}
+  if(d.a==='envoyer')return envoyer();
+}
+document.addEventListener('click',e=>{if(e.target.closest('#haut')||(AUTH?.nom&&e.target.closest('#app')))clic(e)});
+document.addEventListener('input',e=>{if(e.target.id==='mq')suggestions(e.target.value)});
+document.addEventListener('keydown',e=>{if(e.target.id==='mq'&&e.key==='Enter'){e.preventDefault();ajouterMat()}});
+document.addEventListener('change',async e=>{
+  if(!S.form)return;
+  if(e.target.id==='absent'){lireChamps();S.form.absent=e.target.checked;garderBrouillon();drawForm()}
+  if(e.target.id==='ph'){const fs=[...e.target.files].slice(0,8-S.form.photos.length);lireChamps();say('Photos en cours…',0);
+    for(const f of fs){try{S.form.photos.push(await reduire(f))}catch{}}say('');garderBrouillon();drawForm()}
+});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AUTH?.nom&&!S.form&&S.data)charger(true)});
+AUTH?.nom?charger():connexion();
+</script>
+</body>
+</html>

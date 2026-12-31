@@ -85,6 +85,7 @@ div.it.cli[data-fiche]:not(:has(.cn)){display:block}div.it.cli[data-fiche]:not(:
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin:0 6px 4px 0;background:#eef2f5;color:var(--soft)}.tag.par{background:#e6f4ea;color:#1e6b34}.tag.ent{background:#e3f0fb;color:#14568a}
 .lg{display:flex;gap:10px;border-top:1px solid var(--ligne);padding:9px 0;font-size:15px}.lg span{width:90px;flex:none;color:var(--soft)}.lg a{color:var(--bleu2);font-weight:700;text-decoration:none;word-break:break-all}
 .bloc textarea{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid var(--ligne);border-radius:10px;padding:10px}
+.px{color:#1e6b34;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -281,12 +282,13 @@ function drawRecherche(){const R=S.rech;if(!R)return;
   else{const r=R.res;
     if(r.clients?.length)h+=`<div class="hist"><h3>Clients · ${r.clients.length}</h3>${r.clients.map(c=>`<div class="it cli" data-fiche="${esc(c.code)}"><span class="ty ${c.statut==='entreprise'?'ent':'par'}">${c.statut==='entreprise'?'🏢':'👤'}</span><span class="cn"><b>${esc(c.nom)}</b><br><span class="m">${esc([c.statut==='entreprise'?(c.type||'Entreprise'):'Particulier',c.ville,c.tel].filter(Boolean).join(' · '))}</span></span><span class="fl">›</span></div>`).join('')}</div>`;
     if(r.rapports.length)h+=`<div class="hist"><h3>Comptes rendus de l’appli</h3>${r.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br><b>${esc(p.client)}</b> <span class="m">${esc(p.adresse)}</span><br>${esc(p.fait)}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le PDF</a>`:''}</div>`).join('')}</div>`;
-    h+=`<div class="hist"><h3>Esabora · ${r.total} résultat${r.total>1?'s':''}${r.total>r.esabora.length?' (les '+r.esabora.length+' plus récents)':''}</h3>${r.esabora.map(p=>`<div class="it${p.code?' cli':''}" ${p.code?`data-fiche="${esc(p.code)}"`:''}><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}<br><b>${esc(p.client)}</b>${p.adresse?` <span class="m">· ${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. Essaie avec moins de mots (juste le nom, ou la ville).</p>'}</div>`}
+    h+=`<div class="hist"><h3>Esabora · ${r.total} résultat${r.total>1?'s':''}${r.total>r.esabora.length?' (les '+r.esabora.length+' plus récents)':''}</h3>${r.esabora.map(p=>`<div class="it${p.code?' cli':''}" ${p.code?`data-fiche="${esc(p.code)}"`:''}><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}${p.ht?` <b class="px">${eur(p.ht)}</b>`:''}<br><b>${esc(p.client)}</b>${p.adresse?` <span class="m">· ${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. Essaie avec moins de mots (juste le nom, ou la ville).</p>'}</div>`}
   $('#app').innerHTML=h;
   const rq=$('#rq');if(rq)rq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lancerRecherche(rq.value)}};
 }
 
 /* ---------- fiche contact ---------- */
+const eur=n=>n?Math.round(n).toLocaleString('fr-FR')+' € HT':'';
 function nomPrenom(n){const w=String(n||'').trim().split(/\s+/);const up=w.filter(x=>x.replace(/[^A-Za-zÀ-ÿ]/g,'').length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x));
   return up.length&&up.length<w.length?{nom:up.join(' '),prenom:w.filter(x=>!up.includes(x)).join(' ')}:null}
 async function ouvrirFiche(code){S.vue='fiche';S.fiche={code,res:null,err:null,edit:false};draw();
@@ -311,11 +313,11 @@ ${!tels.length&&!c.mail&&!adr?'<p class="note">Pas de téléphone, de mail ni d�
   h+=`<div class="bloc"><h3>🤝 D’où on le connaît</h3>${F.edit?`<textarea id="origine" rows="3" placeholder="Ex. : bouche-à-oreille (voisin de M. Dupont), Google, régie Foncia, architecte Gaidoz…">${esc(c.origine)}</textarea><div class="ligneBtns"><button class="btn2" data-a="origineAnnuler">Annuler</button><button class="btn2" style="background:var(--bleu);color:#fff" data-a="origineSave">Enregistrer</button></div>`
     :`<div>${c.origine?esc(c.origine):'<span class="note">Pas encore renseigné.</span>'}</div>${c.origineMaj?`<div class="note" style="margin-top:4px">Noté par ${esc(c.origineMaj)}</div>`:''}<button class="btn2" style="margin-top:8px" data-a="origineEdit">${c.origine?'Modifier':'Ajouter'}</button>`}</div>`;
   h+=`<div class="tuiles"><div class="tuile"><div class="k">Client depuis</div><div class="v" style="font-size:20px">${esc(moisAn(c.premier&&c.premier<(c.client_depuis||'9')?c.premier:c.client_depuis)||'–')}</div><div class="s">${c.premierTitre?'1<sup>er</sup> : '+esc(c.premierTitre):''}</div></div>
-<div class="tuile"><div class="k">Avec nous</div><div class="v" style="font-size:20px">${c.nbBI} BI · ${c.nbAFF} aff.</div><div class="s">${c.dernier?'dernier : '+dfr(c.dernier):''}</div></div></div>`;
+<div class="tuile"><div class="k">Avec nous</div><div class="v" style="font-size:20px">${c.nbBI} BI · ${c.nbAFF} aff.</div><div class="s">${c.dernier?'dernier : '+dfr(c.dernier):''}</div></div>${c.prix?`<div class="tuile" style="grid-column:1/-1"><div class="k">Total des BI (hors annulées)</div><div class="v" style="font-size:22px">${c.totalHT?eur(c.totalHT):'0 € HT'}</div><div class="s">Visible seulement par toi</div></div>`:''}</div>`;
   if(c.adresses?.length>1)h+=`<div class="bloc"><h3>📍 Adresses de chantier</h3>${c.adresses.map(a=>`<div class="it">${esc(a)}</div>`).join('')}</div>`;
   const R=F.res;
   if(R.rapports.length)h+=`<div class="hist"><h3>Comptes rendus de l’appli</h3>${R.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br>${esc(p.fait)}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le PDF</a>`:''}</div>`).join('')}</div>`;
-  h+=`<div class="hist"><h3>Historique Esabora</h3>${R.hist.map(p=>`<div class="it"><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}${p.adresse&&c.adresses?.length>1?`<br><span class="m">${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Aucune BI ni affaire.</p>'}</div>`;
+  h+=`<div class="hist"><h3>Historique Esabora</h3>${R.hist.map(p=>`<div class="it"><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}${p.ht?` <b class="px">${eur(p.ht)}</b>`:''}${p.adresse&&c.adresses?.length>1?`<br><span class="m">${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Aucune BI ni affaire.</p>'}</div>`;
   $('#app').innerHTML=h;
 }
 
@@ -346,7 +348,7 @@ function drawHist(){const H=S.hx;if(!H)return;const x=H.x,r=H.res;
   $('#app').innerHTML=`<button class="retour" data-a="liste">‹ Retour au planning</button>
 <div class="hist"><h3>${x.t?`<span class="badge ${esc(x.t)}">${esc(x.t)} ${esc(x.num)}</span>`:''}${esc(x.client||x.titre)}</h3><div class="note">${esc(x.adresse)}</div>${x.desc?`<p style="margin:8px 0 0"><b>Demande :</b> ${esc(x.desc)}</p>`:''}${x.tel?`<p style="margin:6px 0 0">📞 <a href="tel:${esc(x.tel.replace(/\s/g,''))}">${esc(x.tel)}</a>${x.contact?' – '+esc(x.contact):''}</p>`:''}</div>
 <div class="hist"><h3>Interventions déjà faites avec l’appli</h3>${r.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br>${esc(p.fait)}${p.materiel.length?`<br><span class="m">Matériel : ${esc(p.materiel.map(m=>(m.ref?m.ref+' ':'')+m.des+' ×'+m.qte).join(' · '))}</span>`:''}${p.devis?`<br><span class="m">Devis : ${esc(p.devis)}</span>`:''}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le compte rendu</a>`:''}</div>`).join('')||'<p class="note">Aucune pour l’instant.</p>'}</div>
-<div class="hist"><h3>Anciennes BI et affaires (Esabora)</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.t)} ${esc(p.num)}</b><br>${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé dans Esabora pour ce client. Essaie la recherche depuis l’accueil avec juste le nom ou la ville.</p>'}</div>`;
+<div class="hist"><h3>Anciennes BI et affaires (Esabora)</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.t)} ${esc(p.num)}</b><br>${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}${p.ht?` <b class="px">${eur(p.ht)}</b>`:''}</div>`).join('')||'<p class="note">Rien trouvé dans Esabora pour ce client. Essaie la recherche depuis l’accueil avec juste le nom ou la ville.</p>'}</div>`;
 }
 
 /* ---------- actions ---------- */

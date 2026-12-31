@@ -79,6 +79,12 @@ body:has(#horsligne[style*=block]) #msg{bottom:calc(52px + env(safe-area-inset-b
 .confetti{position:fixed;top:-40px;z-index:60;font-size:26px;pointer-events:none;animation:tombe linear forwards}@keyframes tombe{to{transform:translateY(110vh) rotate(540deg)}}
 .mq{width:34px;height:34px;border-radius:9px;background:#fff;padding:2px;object-fit:contain;flex:none}.login .logo{display:block;width:62%;max-width:230px;margin:0 auto 14px}
 .rech{display:flex;gap:8px}.rech input{flex:1;margin:0}.rech button{border:0;border-radius:10px;background:var(--bleu);color:#fff;font-weight:700;padding:0 14px;min-height:44px}
+.it.cli{display:flex;align-items:center;gap:10px;cursor:pointer}.it.cli:active{background:#eef2f5}.it .ty{font-size:22px}.it .cn{flex:1}.it .fl{font-size:24px;color:var(--soft)}
+div.it.cli[data-fiche]:not(:has(.cn)){display:block}div.it.cli[data-fiche]:not(:has(.cn))::after{content:'Voir la fiche ›';display:block;color:var(--bleu2);font-weight:700;font-size:13px;margin-top:2px}
+.fiche{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 3px #0002;margin-bottom:12px}.fh{display:flex;gap:12px;align-items:center;margin-bottom:8px}.fh h2{margin:0 0 4px;font-size:21px}.av{font-size:30px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}.av.par{background:#e6f4ea}.av.ent{background:#e3f0fb}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin:0 6px 4px 0;background:#eef2f5;color:var(--soft)}.tag.par{background:#e6f4ea;color:#1e6b34}.tag.ent{background:#e3f0fb;color:#14568a}
+.lg{display:flex;gap:10px;border-top:1px solid var(--ligne);padding:9px 0;font-size:15px}.lg span{width:90px;flex:none;color:var(--soft)}.lg a{color:var(--bleu2);font-weight:700;text-decoration:none;word-break:break-all}
+.bloc textarea{width:100%;box-sizing:border-box;font:inherit;border:1.5px solid var(--ligne);border-radius:10px;padding:10px}
 </style>
 </head>
 <body>
@@ -130,7 +136,7 @@ async function charger(silence){
 }
 function entete(){
   $('#haut').innerHTML=`<div class="l1"><img src="marque.png" class="mq" alt=""><h1>${esc(AUTH?.nom||'')}</h1><button data-a="recharger" aria-label="Actualiser">↻</button><button data-a="sortir">Changer</button></div>
-${S.vue==='accueil'||S.vue==='cherche'?'':`<div class="jour"><button data-a="jm" aria-label="Jour d'avant">‹</button><b>${S.d===auj()?'Aujourd’hui, ':''}${esc(frJour(S.d))}</b><button data-a="jp" aria-label="Jour d'après">›</button></div>`}
+${['accueil','cherche','fiche'].includes(S.vue)?'':`<div class="jour"><button data-a="jm" aria-label="Jour d'avant">‹</button><b>${S.d===auj()?'Aujourd’hui, ':''}${esc(frJour(S.d))}</b><button data-a="jp" aria-label="Jour d'après">›</button></div>`}
 ${S.form?'':`<div class="tabs"><button data-a="accueil" class="${S.vue==='accueil'?'on':''}">Accueil</button><button data-a="liste" class="${S.vue==='liste'?'on':''}">Liste</button><button data-a="carte" class="${S.vue==='carte'?'on':''}">Carte</button><button data-a="heures" class="${S.vue==='heures'?'on':''}">Mes heures</button></div>`}`;
 }
 const evs=()=>(S.data?.ev||[]);
@@ -141,6 +147,7 @@ function draw(){
   const D=S.data;if(!D)return;
   if(S.vue==='accueil')return drawAccueil();
   if(S.vue==='cherche')return drawRecherche();
+  if(S.vue==='fiche')return drawFiche();
   if(S.vue==='carte')return drawCarte();
   if(S.vue==='heures')return drawHeures();
   if(S.vue==='hist')return drawHist();
@@ -272,10 +279,44 @@ function drawRecherche(){const R=S.rech;if(!R)return;
   if(R.err)h+=`<p class="vide">${esc(R.err)}</p>`;
   else if(!R.res)h+='<p class="vide">Recherche dans l’historique…</p>';
   else{const r=R.res;
+    if(r.clients?.length)h+=`<div class="hist"><h3>Clients · ${r.clients.length}</h3>${r.clients.map(c=>`<div class="it cli" data-fiche="${esc(c.code)}"><span class="ty ${c.statut==='entreprise'?'ent':'par'}">${c.statut==='entreprise'?'🏢':'👤'}</span><span class="cn"><b>${esc(c.nom)}</b><br><span class="m">${esc([c.statut==='entreprise'?(c.type||'Entreprise'):'Particulier',c.ville,c.tel].filter(Boolean).join(' · '))}</span></span><span class="fl">›</span></div>`).join('')}</div>`;
     if(r.rapports.length)h+=`<div class="hist"><h3>Comptes rendus de l’appli</h3>${r.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br><b>${esc(p.client)}</b> <span class="m">${esc(p.adresse)}</span><br>${esc(p.fait)}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le PDF</a>`:''}</div>`).join('')}</div>`;
-    h+=`<div class="hist"><h3>Esabora · ${r.total} résultat${r.total>1?'s':''}${r.total>r.esabora.length?' (les '+r.esabora.length+' plus récents)':''}</h3>${r.esabora.map(p=>`<div class="it"><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}<br><b>${esc(p.client)}</b>${p.adresse?` <span class="m">· ${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. Essaie avec moins de mots (juste le nom, ou la ville).</p>'}</div>`}
+    h+=`<div class="hist"><h3>Esabora · ${r.total} résultat${r.total>1?'s':''}${r.total>r.esabora.length?' (les '+r.esabora.length+' plus récents)':''}</h3>${r.esabora.map(p=>`<div class="it${p.code?' cli':''}" ${p.code?`data-fiche="${esc(p.code)}"`:''}><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}<br><b>${esc(p.client)}</b>${p.adresse?` <span class="m">· ${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Rien trouvé. Essaie avec moins de mots (juste le nom, ou la ville).</p>'}</div>`}
   $('#app').innerHTML=h;
   const rq=$('#rq');if(rq)rq.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();lancerRecherche(rq.value)}};
+}
+
+/* ---------- fiche contact ---------- */
+function nomPrenom(n){const w=String(n||'').trim().split(/\s+/);const up=w.filter(x=>x.replace(/[^A-Za-zÀ-ÿ]/g,'').length>1&&x===x.toUpperCase()&&/[A-ZÀ-Ý]/.test(x));
+  return up.length&&up.length<w.length?{nom:up.join(' '),prenom:w.filter(x=>!up.includes(x)).join(' ')}:null}
+async function ouvrirFiche(code){S.vue='fiche';S.fiche={code,res:null,err:null,edit:false};draw();
+  try{S.fiche.res=await api('ficheClient',code)}catch(e){S.fiche.err=e.message}if(S.vue==='fiche'&&S.fiche.code===code)drawFiche()}
+async function sauverOrigine(){const F=S.fiche,t=($('#origine')?.value||'').trim();
+  try{const r=await api('setOrigine',F.code,t);Object.assign(F.res.client,r);F.edit=false;say('Enregistré ✓');drawFiche()}catch(e){say(e.message)}}
+function drawFiche(){const F=S.fiche;if(!F)return;
+  const dfr=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)?new Date(k+'T12:00:00').toLocaleDateString('fr-FR'):esc(k);
+  const moisAn=k=>/^\d{4}-\d{2}/.test(k)?new Date(k.slice(0,7)+'-15T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}):'';
+  let h=`<button class="retour" data-a="${S.rech?'retourRech':'accueil'}">‹ ${S.rech?'Retour aux résultats':'Retour à l’accueil'}</button>`;
+  if(F.err){$('#app').innerHTML=h+`<p class="vide">${esc(F.err)}</p>`;return}
+  if(!F.res){$('#app').innerHTML=h+'<p class="vide">Ouverture de la fiche…</p>';return}
+  const c=F.res.client,ent=c.statut==='entreprise',np=ent?null:nomPrenom(c.nom);
+  const tels=[c.tel1,c.tel2,c.tel3].filter(Boolean);
+  const adr=[c.adresse,[c.cp,c.ville].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  h+=`<div class="fiche"><div class="fh"><span class="av ${ent?'ent':'par'}">${ent?'🏢':'👤'}</span><div><h2>${esc(c.nom)}</h2><span class="tag ${ent?'ent':'par'}">${ent?'Entreprise':'Particulier'}</span>${c.type&&c.type!=='Particulier'?`<span class="tag">${esc(c.type)}</span>`:''}${c.etat?'<span class="tag">Inactif</span>':''}</div></div>
+${np?`<div class="lg"><span>Nom</span><b>${esc(np.nom)}</b></div><div class="lg"><span>Prénom</span><b>${esc(np.prenom)}</b></div>`:''}
+${tels.map(t=>`<div class="lg"><span>Téléphone</span><a href="tel:${esc(t.replace(/[^\d+]/g,''))}">📞 ${esc(t)}</a></div>`).join('')}
+${c.mail?`<div class="lg"><span>Email</span><a href="mailto:${esc(c.mail)}">${esc(c.mail)}</a></div>`:''}
+${adr?`<div class="lg"><span>Adresse</span><b>${esc(adr)}</b></div><div class="gps"><a class="waze" href="https://waze.com/ul?q=${encodeURIComponent(adr)}&navigate=yes" target="_blank" rel="noopener">Waze</a><a class="gmaps" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adr)}" target="_blank" rel="noopener">Google Maps</a></div>`:''}
+${!tels.length&&!c.mail&&!adr?'<p class="note">Pas de téléphone, de mail ni d’adresse dans Esabora.</p>':''}</div>`;
+  h+=`<div class="bloc"><h3>🤝 D’où on le connaît</h3>${F.edit?`<textarea id="origine" rows="3" placeholder="Ex. : bouche-à-oreille (voisin de M. Dupont), Google, régie Foncia, architecte Gaidoz…">${esc(c.origine)}</textarea><div class="ligneBtns"><button class="btn2" data-a="origineAnnuler">Annuler</button><button class="btn2" style="background:var(--bleu);color:#fff" data-a="origineSave">Enregistrer</button></div>`
+    :`<div>${c.origine?esc(c.origine):'<span class="note">Pas encore renseigné.</span>'}</div>${c.origineMaj?`<div class="note" style="margin-top:4px">Noté par ${esc(c.origineMaj)}</div>`:''}<button class="btn2" style="margin-top:8px" data-a="origineEdit">${c.origine?'Modifier':'Ajouter'}</button>`}</div>`;
+  h+=`<div class="tuiles"><div class="tuile"><div class="k">Client depuis</div><div class="v" style="font-size:20px">${esc(moisAn(c.premier&&c.premier<(c.client_depuis||'9')?c.premier:c.client_depuis)||'–')}</div><div class="s">${c.premierTitre?'1<sup>er</sup> : '+esc(c.premierTitre):''}</div></div>
+<div class="tuile"><div class="k">Avec nous</div><div class="v" style="font-size:20px">${c.nbBI} BI · ${c.nbAFF} aff.</div><div class="s">${c.dernier?'dernier : '+dfr(c.dernier):''}</div></div></div>`;
+  if(c.adresses?.length>1)h+=`<div class="bloc"><h3>📍 Adresses de chantier</h3>${c.adresses.map(a=>`<div class="it">${esc(a)}</div>`).join('')}</div>`;
+  const R=F.res;
+  if(R.rapports.length)h+=`<div class="hist"><h3>Comptes rendus de l’appli</h3>${R.rapports.map(p=>`<div class="it"><b>${dfr(p.d)} · ${esc(p.ref)}</b> <span class="m">– ${esc(p.tech)}</span><br>${esc(p.fait)}${p.pdf?`<br><a href="${esc(p.pdf)}" target="_blank" rel="noopener">Voir le PDF</a>`:''}</div>`).join('')}</div>`;
+  h+=`<div class="hist"><h3>Historique Esabora</h3>${R.hist.map(p=>`<div class="it"><b>${dfr(p.d)} · <span class="badge ${esc(p.t)}">${esc(p.t)} ${esc(p.num)}</span></b> ${esc(p.titre)}${p.etat?` <span class="m">(${esc(p.etat)})</span>`:''}${p.adresse&&c.adresses?.length>1?`<br><span class="m">${esc(p.adresse)}</span>`:''}${p.charge?`<br><span class="m">Chargé d’affaire : ${esc(p.charge)}</span>`:''}</div>`).join('')||'<p class="note">Aucune BI ni affaire.</p>'}</div>`;
+  $('#app').innerHTML=h;
 }
 
 /* ---------- mes heures ---------- */
@@ -431,12 +472,17 @@ ${r.pdf?`<p><a href="${esc(r.pdf)}" target="_blank" rel="noopener">Voir le PDF</
 
 /* ---------- clics ---------- */
 async function clic(e){
-  const b=e.target.closest('button,[data-a]');if(!b)return;const d=b.dataset;
+  const b=e.target.closest('button,[data-a],[data-fiche]');if(!b)return;const d=b.dataset;
   if(S.form&&!d.a?.match(/^(fermerForm)$/))lireChamps();
   if(d.a==='recharger'){S.acc=null;S.accTente=null;return charger()}
   if(d.a==='sortir'){garder(null);S.data=null;S.form=null;choix='';return connexion()}
   if(d.a==='jm'||d.a==='jp'){S.d=plus(S.d,d.a==='jm'?-1:1);S.form=null;return charger()}
   if(d.a==='chercher')return lancerRecherche($('#rq')?.value);
+  if(d.fiche)return ouvrirFiche(d.fiche);
+  if(d.a==='retourRech'){S.vue='cherche';return draw()}
+  if(d.a==='origineEdit'){S.fiche.edit=true;return drawFiche()}
+  if(d.a==='origineAnnuler'){S.fiche.edit=false;return drawFiche()}
+  if(d.a==='origineSave')return sauverOrigine();
   if(d.a==='accueil'){S.vue='accueil';S.form=null;if(S.d!==auj()){S.d=auj();return charger()}return draw()}
   if(d.a==='liste'){S.vue='liste';S.form=null;return draw()}
   if(d.a==='carte'){S.vue='carte';return draw()}

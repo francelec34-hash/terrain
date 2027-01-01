@@ -91,6 +91,7 @@ details.hd summary{list-style:none;cursor:pointer;position:relative;padding-righ
 .sous{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.sous button{flex:1;white-space:nowrap;border:1.5px solid var(--ligne);background:#fff;border-radius:999px;padding:8px 10px;font-weight:700;color:var(--soft)}.sous button.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}
 .bc{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px #0002;margin-bottom:10px}.bc.ev{cursor:pointer}.bh{margin:14px 2px 8px;font-size:16px}.bh small{color:var(--soft);font-weight:400}.duo2{display:flex;gap:8px;margin-top:8px}.duo2>*{flex:1;min-width:0}.bc select,.bc input[type=date],.bc input[type=time],.bc input[type=number]{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}
 .btn2.plein{width:100%;margin-top:8px}.chipsB{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.chipsB button{border:1.5px solid var(--ligne);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700}.chipsB button.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}.bj{margin-bottom:8px}.bj b{color:var(--bleu)}.bj button{background:var(--bleu)}.cb{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px}.rep{font-size:13px;color:#8a5300;margin-top:3px}.bc label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
+#app .btn2.bleu{background:var(--bleu);color:#fff;border-color:var(--bleu)}details.dv summary{list-style:none;cursor:pointer}details.dv summary::-webkit-details-marker{display:none}.bc textarea{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px}
 </style>
 </head>
 <body>
@@ -334,19 +335,21 @@ const estBureau=()=>['bureau','admin'].includes(AUTH?.acces);
 const MATB={acommander:'À commander',commande:'Commandé',livre:'Livré',prepare:'Préparé',pasbesoin:'Pas besoin'};
 const PREVB={'':'Client : ?',non:'Pas besoin de prévenir',oui:'Client à prévenir',fait:'Client prévenu ✓'};
 const pretB=x=>['livre','prepare','pasbesoin'].includes(x.materiel);
-const B={onglet:'liste',liste:null,noms:null,sel:null,jour:auj(),ag:{},cr:null,f:null};
+const B={onglet:'liste',liste:null,noms:null,sel:null,jour:auj(),ag:{},cr:null,f:null,dv:null,dvEtat:'A réaliser',dvQ:'',eq:null};
 const dureeB=m=>m>=480?Math.round(m/480*10)/10+' j':m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60:''):m+' min';
 async function chargerB(quoi){try{
-  if(quoi==='liste'||!B.liste)B.liste=await api('aPlanifier');
+  if(quoi==='liste'||(!B.liste&&['liste','ag','noms'].includes(quoi)))B.liste=await api('aPlanifier');
   if(!B.noms){B.noms=(await appel('noms')).filter(p=>!p.bureau);if(!B.sel){let m=[];try{m=JSON.parse(localStorage.getItem('bureauTechs')||'[]')}catch{}B.sel=new Set(m.length?m:B.noms.map(p=>p.nom))}}
   if(quoi==='ag'){const l=lundiB(B.jour);const r=await api('agendaEquipe',l,[...B.sel]);B.ag={lundi:l,...r.agendas}}
   if(quoi==='cr')B.cr=await api('rapportsBureau');
+  if(quoi==='dv')B.dv=await api('suiviDevis');
+  if(quoi==='eq')B.eq=await api('equipeBureau');
 }catch(e){say(e.message,6000)}if(S.vue==='bureau')drawBureau()}
 const lundiB=k=>{const d=new Date(k+'T12:00:00');return plus(k,-((d.getDay()+6)%7))};
 function drawBureau(){
   if(!estBureau()){S.vue='accueil';return draw()}
   const o=B.onglet;
-  let h=`<div class="sous">${[['liste','À planifier'],['ag','Agenda'],['cr','Comptes rendus']].map(([k,t])=>`<button data-bo="onglet" data-v="${k}" class="${o===k?'on':''}">${t}</button>`).join('')}</div>`;
+  let h=`<div class="sous">${[['liste','Planifier'],['ag','Agenda'],['cr','Rapports'],['dv','Devis'],...(AUTH?.acces==='admin'?[['eq','Équipe']]:[])].map(([k,t])=>`<button data-bo="onglet" data-v="${k}" class="${o===k?'on':''}">${t}</button>`).join('')}</div>`;
   if(B.f){$('#app').innerHTML=h+formB();return}
   if(o==='liste'){
     if(!B.liste){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('liste');return}
@@ -370,8 +373,28 @@ function drawBureau(){
     h+=`<p class="note">${av.length} à vérifier</p>`+B.cr.slice(0,40).map(r=>`<div class="bc"><div class="bt">${r.t?`<span class="badge ${esc(r.t)}">${esc(r.t)} ${esc(r.num)}</span> `:''}<b>${esc(r.client)}</b></div><div class="note">${esc(r.d)} · ${esc([r.p,r.avec].filter(Boolean).join(' + '))}${r.h?' · '+esc(r.h)+' h':''}${r.termine==='Non'?' · ⚠️ pas terminé':''}</div><p style="white-space:pre-wrap;margin:6px 0">${esc(r.fait||'')}</p>${r.mat?.length?`<div class="note">Matériel : ${esc(r.mat.map(m=>(m.qte||'')+' '+(m.des||m.ref||'')).join(', '))}</div>`:''}${r.devis?`<div class="note">📝 ${esc(r.devis)}</div>`:''}${r.pdf?`<a href="${esc(r.pdf)}" target="_blank" rel="noopener">Voir le PDF</a>`:''}
 <div style="margin-top:8px">${r.verifie?`<span class="tag par">✓ Vérifié par ${esc(r.verifie)}</span>${r.esabora?'':` <button class="btn2" data-bo="verif" data-id="${esc(r.id)}" data-v="0">Annuler</button>`}`:`<button class="btn2" style="background:#1e6b34;color:#fff" data-bo="verif" data-id="${esc(r.id)}" data-v="1">Vérifié ✓</button>`}${r.esabora?`<div class="note">Saisi dans Esabora le ${esc(r.esabora)}</div>`:''}</div></div>`).join('');
   }
+  if(o==='dv'){
+    if(!B.dv){$('#app').innerHTML=h+'<p class="vide">Chargement du suivi des devis…</p>';chargerB('dv');return}
+    const D=B.dv,q=sansAcc(B.dvQ),cnt={};D.devis.forEach(x=>cnt[x.etat||'—']=(cnt[x.etat||'—']||0)+1);
+    const l=D.devis.filter(x=>(B.dvEtat==='tous'||(x.etat||'—')===B.dvEtat)&&(!q||sansAcc([x.client,x.intitule,x.num,x.redacteur,x.comm].join(' ')).includes(q))).sort((a,b)=>(+b.jours||0)-(+a.jours||0));
+    h+=`<div class="bc"><input id="dvq" type="search" placeholder="Chercher un client, un n° de devis…" value="${esc(B.dvQ)}" style="width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px"><div class="chipsB">${[...D.etats.filter(e=>cnt[e]),'tous'].map(e=>`<button data-bo="dvetat" data-v="${esc(e)}" class="${B.dvEtat===e?'on':''}">${e==='tous'?'Tous · '+D.devis.length:esc(e)+' · '+cnt[e]}</button>`).join('')}</div></div>`;
+    h+=l.map(x=>{const j=+x.jours||0,rouge=j>15&&/réaliser|vérifier/i.test(x.etat);return`<details class="bc dv"><summary><div class="bt"><b>${esc(x.client)}</b>${x.num?` <span class="tag">${esc(x.num)}</span>`:''}${j?` <span class="tag" style="${rouge?'background:#fde2e2;color:#b71c1c':''}">${j} j</span>`:''}</div><div>${esc(x.intitule)}</div><div class="note">${esc(x.etat||'—')}${x.recu?' · reçu le '+esc(x.recu):''}${x.recuPar?' par '+esc(x.recuPar):''}${x.redacteur?' · rédacteur : '+esc(x.redacteur):''}</div></summary>
+<div class="dd">${x.relevePar?`<div class="dt"><span>Relevé par</span><p>${esc(x.relevePar)}</p></div>`:''}${x.remis?`<div class="dt"><span>Remis</span><p>${esc(x.remis)}${x.remisPar?' par '+esc(x.remisPar):''}${x.formatEnvoi?' · '+esc(x.formatEnvoi):''}</p></div>`:''}${x.lien?`<p><a href="${esc(x.lien)}" target="_blank" rel="noopener">📁 Dossier DATA</a></p>`:x.data?`<div class="dt"><span>DATA</span><p>${esc(x.data)}</p></div>`:''}
+<label>État</label><select data-dv="etat">${D.etats.map(e=>`<option ${e===x.etat?'selected':''}>${esc(e)}</option>`).join('')}</select>
+<label>Rédacteur</label><select data-dv="redacteur"><option value=""></option>${[...new Set([x.redacteur,...D.equipe].filter(Boolean))].map(n=>`<option ${n===x.redacteur?'selected':''}>${esc(n)}</option>`).join('')}</select>
+<label>Remis au client le</label><input type="date" data-dv="remis" value="">
+<label>Commentaire</label><textarea data-dv="comm" rows="3">${esc(x.comm)}</textarea>
+<button class="btn2 plein bleu" data-bo="dvsave" data-l="${x.ligne}">Enregistrer</button></div></details>`}).join('')||'<p class="note">Aucun devis.</p>';
+  }
+  if(o==='eq'){
+    if(!B.eq){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('eq');return}
+    const tot=B.eq.reduce((a,x)=>a+x.coutMois,0),eur0=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+    h+=`<p class="note">Taux horaire de chacun (visible seulement par toi). Les heures viennent des feuilles d’heures.</p>`+B.eq.map(x=>`<div class="bc"><div class="bt"><b>${esc(x.nom)}</b></div><div class="duo2" style="align-items:center"><input type="number" inputmode="decimal" step="0.5" min="0" data-taux="${esc(x.nom)}" value="${x.taux||''}" placeholder="€/h"><button class="btn2" data-bo="taux" data-v="${esc(x.nom)}">Enregistrer</button></div><div class="note" style="margin-top:6px">Semaine : ${hfr(x.sem)} · Mois : ${hfr(x.mois)}${x.coutMois?' · coût M.O. du mois ≈ <b>'+eur0(x.coutMois)+'</b>':''}</div></div>`).join('')+(tot?`<div class="bc"><b>Total main d’œuvre du mois ≈ ${eur0(tot)}</b></div>`:'');
+  }
   $('#app').innerHTML=h;
+  const dq=$('#dvq');if(dq)dq.oninput=()=>{B.dvQ=dq.value;clearTimeout(B.tq);B.tq=setTimeout(()=>{const pos=dq.selectionStart;drawBureau();const n=$('#dvq');if(n){n.focus();n.setSelectionRange(pos,pos)}},300)};
 }
+const sansAcc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function formB(){const F=B.f,V=F.v;
   return`<div class="bc"><h3 style="margin:0 0 4px">${F.t?`<span class="badge ${esc(F.t)}">${esc(F.t)} ${esc(F.num)}</span> `:''}${esc(F.titre)}</h3><div class="note">${esc(F.lieu||'')}</div>
 <label>Jour</label><input type="date" id="bd" value="${V.date}"><label class="cb"><input type="checkbox" id="bjr" ${V.journee?'checked':''}> Journée entière</label>
@@ -379,13 +402,13 @@ function formB(){const F=B.f,V=F.v;
 <div id="bjj" ${V.journee?'':'hidden'}><label>Nombre de jours</label><input type="number" id="bn" min="1" max="20" value="${V.jours}"></div>
 ${F.multi?`<label>Technicien(s)</label><div class="chipsB">${(B.noms||[]).map(p=>`<button data-bo="ftech" data-v="${esc(p.nom)}" class="${F.techs.has(p.nom)?'on':''}">${esc(p.nom)}</button>`).join('')}</div>`:`<p class="note">Technicien : ${esc([...F.techs].join(', '))}</p>`}
 ${F.statuts?`<label>Matériel</label><select id="bmat">${Object.entries(MATB).map(([k,v])=>`<option value="${k}" ${F.q.materiel===k?'selected':''}>${v}</option>`).join('')}</select><label>Client</label><select id="bprev">${Object.entries(PREVB).map(([k,v])=>`<option value="${k}" ${(F.q.prevenir||'')===k?'selected':''}>${v}</option>`).join('')}</select>`:''}
-<button class="go" data-bo="fok">${F.mode==='planifier'?'Planifier':'Enregistrer'}</button>
+<button class="btn2 plein bleu" data-bo="fok">${F.mode==='planifier'?'Planifier':'Enregistrer'}</button>
 ${F.mode==='ev'?`<button class="btn2 plein" data-bo="frep" style="${F.conf?'background:#b71c1c;color:#fff':''}">${F.conf?'Confirmer : l’enlever de l’agenda':'↩️ Remettre à reprogrammer'}</button>`:''}
 <button class="btn2 plein" data-bo="fannul">Annuler</button></div>`}
 function lireFormB(){const V=B.f.v;if(!$('#bd'))return;V.date=$('#bd').value;V.journee=$('#bjr').checked;V.heure=$('#bh').value;V.duree=+$('#bdu').value;V.jours=+$('#bn').value;if($('#bmat')){B.f.q.materiel=$('#bmat').value;B.f.q.prevenir=$('#bprev').value}}
 async function bureauClic(d,b){
   const o=d.bo;
-  if(o==='onglet'){B.onglet=d.v;B.f=null;if(d.v==='cr')B.cr=null;if(d.v==='liste')B.liste=null;return drawBureau()}
+  if(o==='onglet'){B.onglet=d.v;B.f=null;if(d.v==='cr')B.cr=null;if(d.v==='liste')B.liste=null;if(d.v==='dv')B.dv=null;if(d.v==='eq')B.eq=null;return drawBureau()}
   if(o==='jm'||o==='jp'){B.jour=plus(B.jour,o==='jm'?-1:1);return drawBureau()}
   if(o==='tech'){B.sel.has(d.v)?B.sel.delete(d.v):B.sel.add(d.v);try{localStorage.setItem('bureauTechs',JSON.stringify([...B.sel]))}catch{}B.ag={};return drawBureau()}
   if(o==='planifier'){const x=B.liste.afaire.find(y=>y.id===d.id);if(!x)return;await chargerB('noms');
@@ -403,6 +426,13 @@ async function bureauClic(d,b){
         const bouge=JSON.stringify(V)!==JSON.stringify(F.v0)||[...F.techs].sort().join()!==F.t0;
         if(bouge)await api('deplacer',{nom:F.tech,evId:F.evId,date:V.date,heure:V.heure,dureeMin:V.duree,journee:V.journee,jours:V.jours,techs:[...F.techs]});say(bouge?'Déplacée ✓':'Enregistré ✓')}
       B.f=null;B.liste=null;B.ag={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
+  if(o==='dvetat'){B.dvEtat=d.v;return drawBureau()}
+  if(o==='dvsave'){const card=b.closest('details'),x=B.dv.devis.find(y=>String(y.ligne)===d.l);if(!x)return;const ch={};
+    card.querySelectorAll('[data-dv]').forEach(el=>{const k=el.dataset.dv,v=el.value.trim();if(k==='remis'){if(v)ch.remis=v}else if(v!==(x[k]||''))ch[k]=v});
+    if(!Object.keys(ch).length)return say('Rien n’a changé');b.disabled=true;
+    try{await api('majDevis',x.ligne,x.client,ch);say('Suivi des devis mis à jour ✓');B.dv=null;chargerB('dv')}catch(e){say(e.message,6000);b.disabled=false}return}
+  if(o==='taux'){const inp=document.querySelector(`[data-taux="${CSS.escape(d.v)}"]`);b.disabled=true;
+    try{await api('majTaux',d.v,inp.value);say('Taux enregistré ✓');B.eq=null;chargerB('eq')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='verif'){b.disabled=true;try{await api('verifierRapport',d.id,d.v==='1');B.cr=null;chargerB('cr')}catch(e){say(e.message,6000);b.disabled=false}return}
 }
 document.addEventListener('change',async e=>{const t=e.target;

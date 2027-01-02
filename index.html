@@ -91,7 +91,16 @@ details.hd summary{list-style:none;cursor:pointer;position:relative;padding-righ
 .sous{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto}.sous button{flex:1;white-space:nowrap;border:1.5px solid var(--ligne);background:#fff;border-radius:999px;padding:8px 10px;font-weight:700;color:var(--soft)}.sous button.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}
 .bc{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px #0002;margin-bottom:10px}.bc.ev{cursor:pointer}.bh{margin:14px 2px 8px;font-size:16px}.bh small{color:var(--soft);font-weight:400}.duo2{display:flex;gap:8px;margin-top:8px}.duo2>*{flex:1;min-width:0}.bc select,.bc input[type=date],.bc input[type=time],.bc input[type=number]{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}
 .btn2.plein{width:100%;margin-top:8px}.chipsB{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.chipsB button{border:1.5px solid var(--ligne);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700}.chipsB button.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}.bj{margin-bottom:8px}.bj b{color:var(--bleu)}.bj button{background:var(--bleu)}.cb{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px}.rep{font-size:13px;color:#8a5300;margin-top:3px}.bc label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
-#app .btn2.bleu{background:var(--bleu);color:#fff;border-color:var(--bleu)}details.dv summary{list-style:none;cursor:pointer}details.dv summary::-webkit-details-marker{display:none}.bc textarea{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px}
+#app .btn2.bleu,.modal .btn2.bleu{background:var(--bleu);color:#fff;border-color:var(--bleu)}details.dv summary{list-style:none;cursor:pointer}details.dv summary::-webkit-details-marker{display:none}.bc textarea{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px}
+.modal .bc input,.modal .bc select{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}.modal label{display:block;font-weight:600;margin:8px 0 3px}.dvbar{display:flex;gap:8px;align-items:center}.dvbar input{flex:1;min-width:0;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px}.dvbar .btn2{white-space:nowrap;width:auto}
+.dvwrap{overflow:auto;max-height:calc(100vh - 250px);border:1px solid #c9ced6;border-radius:10px;background:#fff;-webkit-overflow-scrolling:touch}
+.dvtab{border-collapse:separate;border-spacing:0;font-size:13px;min-width:1700px}.dvtab th{position:sticky;top:0;z-index:2;padding:9px 8px;font-weight:700;text-align:center;white-space:nowrap}
+.dvtab td{border-right:1px solid #e1e4e8;border-bottom:1px solid #e1e4e8;padding:2px 4px;vertical-align:middle;white-space:nowrap}.dvtab .c1{position:sticky;left:0;z-index:1;min-width:150px;max-width:190px;white-space:normal;padding:6px 8px;border-right:2px solid #9aa3ad}
+.dvtab th.c1{z-index:3}.dvtab .w3{min-width:240px;white-space:normal}.dvtab .w4{min-width:320px;max-width:420px;white-space:normal}
+.dvs{border:0;background:transparent;font:inherit;padding:6px 2px;max-width:130px}.dvd{border:0;background:transparent;font:inherit;width:118px}
+.dvt{min-height:20px;padding:5px 4px;outline:none;border-radius:4px}.dvt:focus{background:#fff;box-shadow:0 0 0 2px var(--bleu)}.dvt.cm:not(:focus){max-height:38px;overflow:hidden}
+.dvtab td.num{text-align:center;font-weight:600}.dvtab td.rouge{color:#b71c1c;background:#fde2e2}.dvtab td.et{text-align:center}
+@media(min-width:900px){body.bureau-large main{max-width:none}}
 </style>
 </head>
 <body>
@@ -148,7 +157,7 @@ ${S.form?'':`<div class="tabs"><button data-a="accueil" class="${S.vue==='accuei
 }
 const evs=()=>(S.data?.ev||[]);
 const prochain=()=>evs().find(x=>!x.journee&&x.etat==='afaire');
-function draw(){
+function draw(){document.body.classList.remove("bureau-large");
   entete();
   if(S.form)return drawForm();
   const D=S.data;if(!D)return;
@@ -335,7 +344,7 @@ const estBureau=()=>['bureau','admin'].includes(AUTH?.acces);
 const MATB={acommander:'À commander',commande:'Commandé',livre:'Livré',prepare:'Préparé',pasbesoin:'Pas besoin'};
 const PREVB={'':'Client : ?',non:'Pas besoin de prévenir',oui:'Client à prévenir',fait:'Client prévenu ✓'};
 const pretB=x=>['livre','prepare','pasbesoin'].includes(x.materiel);
-const B={onglet:'liste',liste:null,noms:null,sel:null,jour:auj(),ag:{},cr:null,f:null,dv:null,dvEtat:'A réaliser',dvQ:'',eq:null};
+const B={onglet:'liste',liste:null,noms:null,sel:null,jour:auj(),ag:{},cr:null,f:null,dv:null,dvEtat:'tous',dvQ:'',eq:null};
 const dureeB=m=>m>=480?Math.round(m/480*10)/10+' j':m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60:''):m+' min';
 async function chargerB(quoi){try{
   if(quoi==='liste'||(!B.liste&&['liste','ag','noms'].includes(quoi)))B.liste=await api('aPlanifier');
@@ -375,25 +384,35 @@ function drawBureau(){
   }
   if(o==='dv'){
     if(!B.dv){$('#app').innerHTML=h+'<p class="vide">Chargement du suivi des devis…</p>';chargerB('dv');return}
-    const D=B.dv,q=sansAcc(B.dvQ),cnt={};D.devis.forEach(x=>cnt[x.etat||'—']=(cnt[x.etat||'—']||0)+1);
-    const l=D.devis.filter(x=>(B.dvEtat==='tous'||(x.etat||'—')===B.dvEtat)&&(!q||sansAcc([x.client,x.intitule,x.num,x.redacteur,x.comm].join(' ')).includes(q))).sort((a,b)=>(+b.jours||0)-(+a.jours||0));
-    h+=`<div class="bc"><input id="dvq" type="search" placeholder="Chercher un client, un n° de devis…" value="${esc(B.dvQ)}" style="width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px"><div class="chipsB">${[...D.etats.filter(e=>cnt[e]),'tous'].map(e=>`<button data-bo="dvetat" data-v="${esc(e)}" class="${B.dvEtat===e?'on':''}">${e==='tous'?'Tous · '+D.devis.length:esc(e)+' · '+cnt[e]}</button>`).join('')}</div></div>`;
-    h+=l.map(x=>{const j=+x.jours||0,rouge=j>15&&/réaliser|vérifier/i.test(x.etat);return`<details class="bc dv"><summary><div class="bt"><b>${esc(x.client)}</b>${x.num?` <span class="tag">${esc(x.num)}</span>`:''}${j?` <span class="tag" style="${rouge?'background:#fde2e2;color:#b71c1c':''}">${j} j</span>`:''}</div><div>${esc(x.intitule)}</div><div class="note">${esc(x.etat||'—')}${x.recu?' · reçu le '+esc(x.recu):''}${x.recuPar?' par '+esc(x.recuPar):''}${x.redacteur?' · rédacteur : '+esc(x.redacteur):''}</div></summary>
-<div class="dd">${x.relevePar?`<div class="dt"><span>Relevé par</span><p>${esc(x.relevePar)}</p></div>`:''}${x.remis?`<div class="dt"><span>Remis</span><p>${esc(x.remis)}${x.remisPar?' par '+esc(x.remisPar):''}${x.formatEnvoi?' · '+esc(x.formatEnvoi):''}</p></div>`:''}${x.lien?`<p><a href="${esc(x.lien)}" target="_blank" rel="noopener">📁 Dossier DATA</a></p>`:x.data?`<div class="dt"><span>DATA</span><p>${esc(x.data)}</p></div>`:''}
-<label>État</label><select data-dv="etat">${D.etats.map(e=>`<option ${e===x.etat?'selected':''}>${esc(e)}</option>`).join('')}</select>
-<label>Rédacteur</label><select data-dv="redacteur"><option value=""></option>${[...new Set([x.redacteur,...D.equipe].filter(Boolean))].map(n=>`<option ${n===x.redacteur?'selected':''}>${esc(n)}</option>`).join('')}</select>
-<label>Remis au client le</label><input type="date" data-dv="remis" value="">
-<label>Commentaire</label><textarea data-dv="comm" rows="3">${esc(x.comm)}</textarea>
-<button class="btn2 plein bleu" data-bo="dvsave" data-l="${x.ligne}">Enregistrer</button></div></details>`}).join('')||'<p class="note">Aucun devis.</p>';
+    const D=B.dv,L=D.listes||{},q=sansAcc(B.dvQ),cnt={};D.devis.forEach(x=>cnt[x.etat||'—']=(cnt[x.etat||'—']||0)+1);
+    const l=D.devis.filter(x=>(B.dvEtat==='tous'||(x.etat||'—')===B.dvEtat)&&(!q||sansAcc([x.client,x.intitule,x.num,x.redacteur,x.comm].join(' ')).includes(q)));
+    const sel=(x,k,opts)=>{const v=x[k]||'',o=[...new Set(['',v,...(opts||[])])];return`<select class="dvs" data-dvc="${k}" data-l="${x.ligne}">${o.map(z=>`<option ${z===v?'selected':''}>${esc(z)}</option>`).join('')}</select>`};
+    const txt=(x,k,cl)=>`<div class="dvt ${cl||''}" contenteditable="true" data-dvc="${k}" data-l="${x.ligne}">${esc(x[k])}</div>`;
+    const iso=v=>{const m=String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})/);return m?`${m[3]}-${m[2]}-${m[1]}`:''};
+    const dat=(x,k)=>`<input class="dvd" type="date" data-dvc="${k}" data-l="${x.ligne}" value="${iso(x[k])}">`;
+    const COLS=[['Client'],['Reçu le'],['Reçu par'],['Relevé par'],['Format demande'],['Classement'],['N° devis'],['Intitulé','w3'],['Rédacteur'],['Remis le'],['Remis par'],['Format envoi'],['État'],['Commentaire','w4'],['Jours'],['DATA']];
+    const E=D.entete||{};
+    h+=`<div class="bc dvbar"><input id="dvq" type="search" placeholder="Chercher un client, un n° de devis…" value="${esc(B.dvQ)}"><button class="btn2 plein bleu" data-bo="dvnew">+ Nouveau devis</button></div>
+<div class="chipsB">${['tous',...D.etats.filter(e=>cnt[e])].map(e=>`<button data-bo="dvetat" data-v="${esc(e)}" class="${B.dvEtat===e?'on':''}">${e==='tous'?'Tous · '+D.devis.length:esc(e)+' · '+cnt[e]}</button>`).join('')}</div>
+<div class="dvwrap"><table class="dvtab"><thead><tr style="background:${esc(E.fond||'#1f3864')};color:${esc(E.coul||'#fff')}">${COLS.map(([t,c],i)=>`<th class="${i?'':'c1'} ${c||''}" style="background:${esc(E.fond||'#1f3864')}">${t}</th>`).join('')}</tr></thead><tbody>${l.map(x=>{const f=x.fond&&x.fond!=='#ffffff'?x.fond:'#fff',j=+x.jours||0,vieux=j>15&&/réaliser|vérifier/i.test(x.etat);
+      return`<tr style="background:${esc(f)}"><td class="c1" style="background:${esc(f)}"><b>${esc(x.client)}</b></td><td>${dat(x,'recu')}</td><td>${sel(x,'recuPar',L.personnes)}</td><td>${sel(x,'relevePar',L.releve)}</td><td>${sel(x,'format',L.format)}</td><td>${sel(x,'classement',L.classement)}</td><td>${txt(x,'num')}</td><td class="w3">${txt(x,'intitule')}</td><td>${sel(x,'redacteur',L.personnes)}</td><td>${dat(x,'remis')}</td><td>${sel(x,'remisPar',L.personnes)}</td><td>${sel(x,'formatEnvoi',L.format)}</td><td class="et" style="background:${esc(x.fondEtat||'#fde2d2')}"><select class="dvs" data-dvc="etat" data-l="${x.ligne}" style="color:${esc(x.coulEtat||'#c00000')};font-weight:700">${D.etats.map(z=>`<option ${z===x.etat?'selected':''}>${esc(z)}</option>`).join('')}</select></td><td class="w4">${txt(x,'comm','cm')}</td><td class="num ${vieux?'rouge':''}">${j||''}</td><td>${x.lien?`<a href="${esc(x.lien)}" target="_blank" rel="noopener">📁</a>`:esc(x.data)}</td></tr>`}).join('')||`<tr><td class="c1" colspan="16">Aucun devis.</td></tr>`}</tbody></table></div>
+<p class="note">Touche une case pour la modifier : c’est enregistré directement dans le tableau Google Sheets. Les nouveaux devis (relevés WhatsApp, « devis à faire » des techniciens, ou ajoutés ici) apparaissent tout seuls.</p>`;
   }
   if(o==='eq'){
     if(!B.eq){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('eq');return}
     const tot=B.eq.reduce((a,x)=>a+x.coutMois,0),eur0=n=>Math.round(n).toLocaleString('fr-FR')+' €';
     h+=`<p class="note">Taux horaire de chacun (visible seulement par toi). Les heures viennent des feuilles d’heures.</p>`+B.eq.map(x=>`<div class="bc"><div class="bt"><b>${esc(x.nom)}</b></div><div class="duo2" style="align-items:center"><input type="number" inputmode="decimal" step="0.5" min="0" data-taux="${esc(x.nom)}" value="${x.taux||''}" placeholder="€/h"><button class="btn2" data-bo="taux" data-v="${esc(x.nom)}">Enregistrer</button></div><div class="note" style="margin-top:6px">Semaine : ${hfr(x.sem)} · Mois : ${hfr(x.mois)}${x.coutMois?' · coût M.O. du mois ≈ <b>'+eur0(x.coutMois)+'</b>':''}</div></div>`).join('')+(tot?`<div class="bc"><b>Total main d’œuvre du mois ≈ ${eur0(tot)}</b></div>`:'');
   }
+  document.body.classList.toggle('bureau-large',o==='dv');
   $('#app').innerHTML=h;
   const dq=$('#dvq');if(dq)dq.oninput=()=>{B.dvQ=dq.value;clearTimeout(B.tq);B.tq=setTimeout(()=>{const pos=dq.selectionStart;drawBureau();const n=$('#dvq');if(n){n.focus();n.setSelectionRange(pos,pos)}},300)};
 }
+async function majCaseDv(el,v){const x=B.dv?.devis.find(y=>String(y.ligne)===el.dataset.l),k=el.dataset.dvc;if(!x)return;
+  if(k==='recu'||k==='remis'){if(!v)return}else if((x[k]||'')===v)return;
+  try{await api('majDevis',x.ligne,x.client,{[k]:v});x[k]=k==='recu'||k==='remis'?v.split('-').reverse().join('/'):v;say('Enregistré ✓');if(k==='etat'){B.dv=null;chargerB('dv')}}catch(er){say('Pas enregistré : '+er.message,6000);B.dv=null;chargerB('dv')}}
+document.addEventListener('focusout',e=>{const t=e.target;if(t.classList?.contains('dvt'))majCaseDv(t,t.innerText.trim())});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.classList?.contains('dvt')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();t.blur()}});
+setInterval(()=>{if(S.vue==='bureau'&&B.onglet==='dv'&&B.dv&&!document.hidden&&!document.activeElement?.closest?.('.dvwrap,.modal,#dvq')&&!document.querySelector('.modal')){chargerB('dv')}},90000);
 const sansAcc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function formB(){const F=B.f,V=F.v;
   return`<div class="bc"><h3 style="margin:0 0 4px">${F.t?`<span class="badge ${esc(F.t)}">${esc(F.t)} ${esc(F.num)}</span> `:''}${esc(F.titre)}</h3><div class="note">${esc(F.lieu||'')}</div>
@@ -427,6 +446,16 @@ async function bureauClic(d,b){
         if(bouge)await api('deplacer',{nom:F.tech,evId:F.evId,date:V.date,heure:V.heure,dureeMin:V.duree,journee:V.journee,jours:V.jours,techs:[...F.techs]});say(bouge?'Déplacée ✓':'Enregistré ✓')}
       B.f=null;B.liste=null;B.ag={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='dvetat'){B.dvEtat=d.v;return drawBureau()}
+  if(o==='dvnew'){const L=B.dv.listes||{},op=(a,v)=>[...new Set(['',...(a||[])])].map(z=>`<option ${z===v?'selected':''}>${esc(z)}</option>`).join('');
+    const w=document.createElement('div');w.className='modal';w.innerHTML=`<div class="bc" style="max-height:88vh;overflow:auto"><h3 style="margin:0 0 8px">Nouveau devis</h3>
+<label>Client *</label><input id="nd_client" placeholder="NOM Prénom - VILLE"><label>Intitulé</label><input id="nd_intitule" placeholder="Ce qu'il faut chiffrer">
+<div class="duo2"><div><label>Reçu par</label><select id="nd_recuPar">${op(L.personnes,AUTH?.nom)}</select></div><div><label>Relevé par</label><select id="nd_relevePar">${op(L.releve)}</select></div></div>
+<div class="duo2"><div><label>Format demande</label><select id="nd_format">${op(L.format)}</select></div><div><label>Rédacteur</label><select id="nd_redacteur">${op(L.personnes)}</select></div></div>
+<label>État</label><select id="nd_etat">${op(B.dv.etats,'A réaliser')}</select><label>Commentaire</label><textarea id="nd_comm" rows="3" placeholder="Adresse, téléphone, détails…"></textarea>
+<div class="duo2" style="margin-top:10px"><button class="btn2" id="nd_non">Annuler</button><button class="btn2 plein bleu" id="nd_ok">Ajouter</button></div></div>`;
+    document.body.appendChild(w);$('#nd_client').focus();w.onclick=async ev=>{if(ev.target===w||ev.target.id==='nd_non')return w.remove();if(ev.target.id!=='nd_ok')return;
+      const o={};['client','intitule','recuPar','relevePar','format','redacteur','etat','comm'].forEach(k=>o[k]=$('#nd_'+k).value.trim());if(!o.client)return say('Mets le nom du client');
+      ev.target.disabled=true;try{await api('ajouterDevis',o);w.remove();say('Devis ajouté au suivi ✓');B.dv=null;chargerB('dv')}catch(er){ev.target.disabled=false;say(er.message,6000)}};return}
   if(o==='dvsave'){const card=b.closest('details'),x=B.dv.devis.find(y=>String(y.ligne)===d.l);if(!x)return;const ch={};
     card.querySelectorAll('[data-dv]').forEach(el=>{const k=el.dataset.dv,v=el.value.trim();if(k==='remis'){if(v)ch.remis=v}else if(v!==(x[k]||''))ch[k]=v});
     if(!Object.keys(ch).length)return say('Rien n’a changé');b.disabled=true;
@@ -436,6 +465,7 @@ async function bureauClic(d,b){
   if(o==='verif'){b.disabled=true;try{await api('verifierRapport',d.id,d.v==='1');B.cr=null;chargerB('cr')}catch(e){say(e.message,6000);b.disabled=false}return}
 }
 document.addEventListener('change',async e=>{const t=e.target;
+  if(t.dataset?.dvc&&t.tagName!=='DIV')return majCaseDv(t,t.value);
   if(t.id==='bjr'){$('#bhh').hidden=t.checked;$('#bjj').hidden=!t.checked;return}
   const k=t.dataset?.bsel;if(!k)return;const x=B.liste?.afaire.find(y=>y.id===t.dataset.id);if(!x)return;const old=x[k];x[k]=t.value;
   try{await api('majAPlanifier',x.id,{[k]:t.value});say('Enregistré ✓');drawBureau()}catch(err){x[k]=old;drawBureau();say('Pas enregistré : '+err.message)}});

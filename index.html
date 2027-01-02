@@ -99,7 +99,7 @@ details.hd summary{list-style:none;cursor:pointer;position:relative;padding-righ
 .dvtab th.c1{z-index:3}.dvtab .w3{min-width:240px;white-space:normal}.dvtab .w4{min-width:320px;max-width:420px;white-space:normal}
 .dvs{border:0;background:transparent;font:inherit;padding:6px 2px;max-width:130px}.dvd{border:0;background:transparent;font:inherit;width:118px}
 .dvt{min-height:20px;padding:5px 4px;outline:none;border-radius:4px}.dvt:focus{background:#fff;box-shadow:0 0 0 2px var(--bleu)}.dvt.cm:not(:focus){max-height:38px;overflow:hidden}
-.dvtab td.num{text-align:center;font-weight:600}.dvtab td.rouge{color:#b71c1c;background:#fde2e2}.dvtab td.et{text-align:center}
+.dvtab.pe{min-width:1250px}.dvtab.pe td{border-bottom:1px solid #333}.dvtab.pe .dvt{padding:7px 6px}.dvtab td.nb{text-align:center;font-weight:600}.dvtab td.rouge{color:#b71c1c;background:#fde2e2}.dvtab td.et{text-align:center}
 @media(min-width:900px){body.bureau-large main{max-width:none}}
 </style>
 </head>
@@ -352,7 +352,7 @@ async function chargerB(quoi){try{
   if(quoi==='ag'){const l=lundiB(B.jour);const r=await api('agendaEquipe',l,[...B.sel]);B.ag={lundi:l,...r.agendas}}
   if(quoi==='cr')B.cr=await api('rapportsBureau');
   if(quoi==='dv')B.dv=await api('suiviDevis');
-  if(quoi==='eq')B.eq=await api('equipeBureau');
+  if(quoi==='eq')B.eq=await api('prixEmployes');
 }catch(e){say(e.message,6000)}if(S.vue==='bureau')drawBureau()}
 const lundiB=k=>{const d=new Date(k+'T12:00:00');return plus(k,-((d.getDay()+6)%7))};
 function drawBureau(){
@@ -395,22 +395,31 @@ function drawBureau(){
     h+=`<div class="bc dvbar"><input id="dvq" type="search" placeholder="Chercher un client, un n° de devis…" value="${esc(B.dvQ)}"><button class="btn2 plein bleu" data-bo="dvnew">+ Nouveau devis</button></div>
 <div class="chipsB">${['tous',...D.etats.filter(e=>cnt[e])].map(e=>`<button data-bo="dvetat" data-v="${esc(e)}" class="${B.dvEtat===e?'on':''}">${e==='tous'?'Tous · '+D.devis.length:esc(e)+' · '+cnt[e]}</button>`).join('')}</div>
 <div class="dvwrap"><table class="dvtab"><thead><tr style="background:${esc(E.fond||'#1f3864')};color:${esc(E.coul||'#fff')}">${COLS.map(([t,c],i)=>`<th class="${i?'':'c1'} ${c||''}" style="background:${esc(E.fond||'#1f3864')}">${t}</th>`).join('')}</tr></thead><tbody>${l.map(x=>{const f=x.fond&&x.fond!=='#ffffff'?x.fond:'#fff',j=+x.jours||0,vieux=j>15&&/réaliser|vérifier/i.test(x.etat);
-      return`<tr style="background:${esc(f)}"><td class="c1" style="background:${esc(f)}"><b>${esc(x.client)}</b></td><td>${dat(x,'recu')}</td><td>${sel(x,'recuPar',L.personnes)}</td><td>${sel(x,'relevePar',L.releve)}</td><td>${sel(x,'format',L.format)}</td><td>${sel(x,'classement',L.classement)}</td><td>${txt(x,'num')}</td><td class="w3">${txt(x,'intitule')}</td><td>${sel(x,'redacteur',L.personnes)}</td><td>${dat(x,'remis')}</td><td>${sel(x,'remisPar',L.personnes)}</td><td>${sel(x,'formatEnvoi',L.format)}</td><td class="et" style="background:${esc(x.fondEtat||'#fde2d2')}"><select class="dvs" data-dvc="etat" data-l="${x.ligne}" style="color:${esc(x.coulEtat||'#c00000')};font-weight:700">${D.etats.map(z=>`<option ${z===x.etat?'selected':''}>${esc(z)}</option>`).join('')}</select></td><td class="w4">${txt(x,'comm','cm')}</td><td class="num ${vieux?'rouge':''}">${j||''}</td><td>${x.lien?`<a href="${esc(x.lien)}" target="_blank" rel="noopener">📁</a>`:esc(x.data)}</td></tr>`}).join('')||`<tr><td class="c1" colspan="16">Aucun devis.</td></tr>`}</tbody></table></div>
+      return`<tr style="background:${esc(f)}"><td class="c1" style="background:${esc(f)}"><b>${esc(x.client)}</b></td><td>${dat(x,'recu')}</td><td>${sel(x,'recuPar',L.personnes)}</td><td>${sel(x,'relevePar',L.releve)}</td><td>${sel(x,'format',L.format)}</td><td>${sel(x,'classement',L.classement)}</td><td>${txt(x,'num')}</td><td class="w3">${txt(x,'intitule')}</td><td>${sel(x,'redacteur',L.personnes)}</td><td>${dat(x,'remis')}</td><td>${sel(x,'remisPar',L.personnes)}</td><td>${sel(x,'formatEnvoi',L.format)}</td><td class="et" style="background:${esc(x.fondEtat||'#fde2d2')}"><select class="dvs" data-dvc="etat" data-l="${x.ligne}" style="color:${esc(x.coulEtat||'#c00000')};font-weight:700">${D.etats.map(z=>`<option ${z===x.etat?'selected':''}>${esc(z)}</option>`).join('')}</select></td><td class="w4">${txt(x,'comm','cm')}</td><td class="nb ${vieux?'rouge':''}">${j||''}</td><td>${x.lien?`<a href="${esc(x.lien)}" target="_blank" rel="noopener">📁</a>`:esc(x.data)}</td></tr>`}).join('')||`<tr><td class="c1" colspan="16">Aucun devis.</td></tr>`}</tbody></table></div>
 <p class="note">Touche une case pour la modifier : c’est enregistré directement dans le tableau Google Sheets. Les nouveaux devis (relevés WhatsApp, « devis à faire » des techniciens, ou ajoutés ici) apparaissent tout seuls.</p>`;
   }
   if(o==='eq'){
-    if(!B.eq){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('eq');return}
-    const tot=B.eq.reduce((a,x)=>a+x.coutMois,0),eur0=n=>Math.round(n).toLocaleString('fr-FR')+' €';
-    h+=`<p class="note">Taux horaire de chacun (visible seulement par toi). Les heures viennent des feuilles d’heures.</p>`+B.eq.map(x=>`<div class="bc"><div class="bt"><b>${esc(x.nom)}</b></div><div class="duo2" style="align-items:center"><input type="number" inputmode="decimal" step="0.5" min="0" data-taux="${esc(x.nom)}" value="${x.taux||''}" placeholder="€/h"><button class="btn2" data-bo="taux" data-v="${esc(x.nom)}">Enregistrer</button></div><div class="note" style="margin-top:6px">Semaine : ${hfr(x.sem)} · Mois : ${hfr(x.mois)}${x.coutMois?' · coût M.O. du mois ≈ <b>'+eur0(x.coutMois)+'</b>':''}</div></div>`).join('')+(tot?`<div class="bc"><b>Total main d’œuvre du mois ≈ ${eur0(tot)}</b></div>`:'');
+    if(!B.eq){$('#app').innerHTML=h+'<p class="vide">Chargement du tableau des prix…</p>';chargerB('eq');return}
+    const P=B.eq,V=P.vals,eur0=n=>Math.round(n).toLocaleString('fr-FR')+' €';
+    const st=(i,j)=>`background:${esc(P.fond[i][j]||'#fff')};color:${esc(P.coul[i][j]||'#000')};${P.gras[i][j]?'font-weight:700;':''}text-align:${/center|right/.test(P.align[i][j])?(/center/.test(P.align[i][j])?'center':'right'):'left'}`;
+    const cell=(i,j)=>{const v=V[i][j],l=P.lignes[i];
+      if(P.formule[i][j])return`<td style="${st(i,j)}">${esc(v)}</td>`;
+      if(j===4)return`<td style="${st(i,j)}"><select class="dvs" data-pe="${l}" data-c="${j+1}">${[...new Set([v,...P.noms])].map(n=>`<option ${n===v?'selected':''}>${esc(n)}</option>`).join('')}</select></td>`;
+      return`<td style="${st(i,j)}" class="${j?'':'c1'}"><div class="dvt" ${j?`contenteditable="true" data-pe="${l}" data-c="${j+1}"`:''}>${esc(v)}</div></td>`};
+    h+=`<div class="bc dvbar"><span class="note" style="flex:1">Tableau « Prix de vente employé » (visible seulement par toi). Les cases calculées se mettent à jour toutes seules.</span><a class="btn2" href="${esc(P.lien)}" target="_blank" rel="noopener" style="width:auto;text-decoration:none">Ouvrir le tableau</a></div>
+<div class="dvwrap"><table class="dvtab pe"><thead><tr>${V[0].map((t,j)=>`<th class="${j?'':'c1'}" style="${st(0,j)}">${esc(t)}</th>`).join('')}</tr></thead><tbody>${V.slice(1).map((r,k)=>`<tr>${r.map((x,j)=>cell(k+1,j)).join('')}</tr>`).join('')}</tbody></table></div>`;
+    if(P.heures.length){const tot=P.heures.reduce((a,x)=>a+x.coutMois,0);h+=`<h3 class="bh">Heures pointées <small>coût de revient × heures</small></h3><div class="dvwrap" style="max-height:none"><table class="dvtab" style="min-width:0;width:100%"><thead><tr><th class="c1" style="background:#1f3864;color:#fff">Employé</th><th style="background:#1f3864;color:#fff">Semaine</th><th style="background:#1f3864;color:#fff">Mois</th><th style="background:#1f3864;color:#fff">Coût M.O. du mois</th></tr></thead><tbody>${P.heures.map(x=>`<tr><td class="c1"><b>${esc(x.nom)}</b></td><td class="nb">${hfr(x.sem)}</td><td class="nb">${hfr(x.mois)}</td><td class="nb">${x.coutMois?eur0(x.coutMois):''}</td></tr>`).join('')}<tr><td class="c1"><b>Total</b></td><td></td><td></td><td class="nb"><b>${eur0(tot)}</b></td></tr></tbody></table></div>`}
   }
-  document.body.classList.toggle('bureau-large',o==='dv');
+  document.body.classList.toggle('bureau-large',o==='dv'||o==='eq');
   $('#app').innerHTML=h;
   const dq=$('#dvq');if(dq)dq.oninput=()=>{B.dvQ=dq.value;clearTimeout(B.tq);B.tq=setTimeout(()=>{const pos=dq.selectionStart;drawBureau();const n=$('#dvq');if(n){n.focus();n.setSelectionRange(pos,pos)}},300)};
 }
 async function majCaseDv(el,v){const x=B.dv?.devis.find(y=>String(y.ligne)===el.dataset.l),k=el.dataset.dvc;if(!x)return;
   if(k==='recu'||k==='remis'){if(!v)return}else if((x[k]||'')===v)return;
   try{await api('majDevis',x.ligne,x.client,{[k]:v});x[k]=k==='recu'||k==='remis'?v.split('-').reverse().join('/'):v;say('Enregistré ✓');if(k==='etat'){B.dv=null;chargerB('dv')}}catch(er){say('Pas enregistré : '+er.message,6000);B.dv=null;chargerB('dv')}}
-document.addEventListener('focusout',e=>{const t=e.target;if(t.classList?.contains('dvt'))majCaseDv(t,t.innerText.trim())});
+document.addEventListener('focusout',e=>{const t=e.target;if(!t.classList?.contains('dvt'))return;if(t.dataset.pe)majCasePe(t,t.innerText.trim());else majCaseDv(t,t.innerText.trim())});
+async function majCasePe(el,v){const P=B.eq;if(!P)return;const i=P.lignes.indexOf(+el.dataset.pe),j=+el.dataset.c-1;if(i<0)return;if((P.vals[i][j]||'').trim()===v)return;
+  try{await api('majPrixEmploye',+el.dataset.pe,+el.dataset.c,P.vals[i][0].trim(),v);say('Enregistré ✓');B.eq=null;chargerB('eq')}catch(er){say('Pas enregistré : '+er.message,6000);B.eq=null;chargerB('eq')}}
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList?.contains('dvt')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();t.blur()}});
 setInterval(()=>{if(S.vue==='bureau'&&B.onglet==='dv'&&B.dv&&!document.hidden&&!document.activeElement?.closest?.('.dvwrap,.modal,#dvq')&&!document.querySelector('.modal')){chargerB('dv')}},90000);
 const sansAcc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -466,6 +475,7 @@ async function bureauClic(d,b){
 }
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset?.dvc&&t.tagName!=='DIV')return majCaseDv(t,t.value);
+  if(t.dataset?.pe&&t.tagName==='SELECT')return majCasePe(t,t.value);
   if(t.id==='bjr'){$('#bhh').hidden=t.checked;$('#bjj').hidden=!t.checked;return}
   const k=t.dataset?.bsel;if(!k)return;const x=B.liste?.afaire.find(y=>y.id===t.dataset.id);if(!x)return;const old=x[k];x[k]=t.value;
   try{await api('majAPlanifier',x.id,{[k]:t.value});say('Enregistré ✓');drawBureau()}catch(err){x[k]=old;drawBureau();say('Pas enregistré : '+err.message)}});

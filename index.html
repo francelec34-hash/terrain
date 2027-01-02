@@ -100,7 +100,7 @@ details.hd summary{list-style:none;cursor:pointer;position:relative;padding-righ
 .gc{position:relative;border-left:1px solid #eceef1;background-image:linear-gradient(#eceef1 1px,transparent 1px)}
 .gev.s{font-size:10px;padding:1px 3px}.gev{position:absolute;color:#fff;border-radius:6px;padding:2px 5px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px #0003;border:1px solid #fff}
 .gev b{font-weight:700}.gq{background:#0003;border-radius:4px;padding:0 3px;font-weight:700}.gnow{position:absolute;left:0;right:0;border-top:2px solid #ea4335;z-index:2}.gnow:before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#ea4335}
-.vues button{flex:1}.bh.auj{color:var(--bleu)}.bh[data-bo]{cursor:pointer}.qui{color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.vues button{flex:1}.vues button[data-bo=agmaj]{flex:0 0 46px}.bh.auj{color:var(--bleu)}.bh[data-bo]{cursor:pointer}.qui{color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .mois{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #d5d9df}.mh,.mg{display:grid;grid-template-columns:repeat(7,1fr)}.mh b{font-size:12px;text-align:center;padding:6px 0;background:#1f3864;color:#fff}
 .mj{min-height:74px;border-right:1px solid #e3e6ea;border-bottom:1px solid #e3e6ea;padding:3px;cursor:pointer;overflow:hidden}.mj.hors{background:#f5f6f8;opacity:.6}.mj.auj{background:#e8f0fe}.mn{font-size:12px;font-weight:700;display:block;margin-bottom:2px}
 .mj i{display:block;font-style:normal;font-size:10px;line-height:1.3;color:#fff;border-radius:4px;padding:0 3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mj em{font-size:10px;font-style:normal;color:#555}
@@ -362,7 +362,8 @@ const dureeB=m=>m>=480?Math.round(m/480*10)/10+' j':m>=60?Math.floor(m/60)+' h'+
 async function chargerB(quoi){try{
   if(quoi==='liste'||(!B.liste&&['liste','ag','noms'].includes(quoi)))B.liste=await api('aPlanifier');
   if(!B.noms){B.noms=(await appel('noms')).filter(p=>!p.bureau);if(!B.sel){let m=[];try{m=JSON.parse(localStorage.getItem('bureauTechs')||'[]')}catch{}B.sel=new Set(m.length?m:B.noms.map(p=>p.nom))}}
-  if(quoi==='ag'){const P=plageAg(),T=[...B.sel].sort();B.ag={cle:P.cle,k:P.cle+'|'+T,...await lireAg(P,T)};precharger(P,T)}
+  if(quoi==='ag'){const P=plageAg();B.ag={cle:P.cle,...await lireAg(P)};precharger(P)}
+  if(quoi==='liste'){try{const P=plageAg();if(!B.agC[P.cle])lireAg(P).catch(()=>{})}catch{}}
   if(quoi==='cr')B.cr=await api('rapportsBureau');
   if(quoi==='dv')B.dv=await api('suiviDevis');
   if(quoi==='eq')B.eq=await api('prixEmployes');
@@ -370,11 +371,15 @@ async function chargerB(quoi){try{
 const lundiB=k=>{const d=new Date(k+'T12:00:00');return plus(k,-((d.getDay()+6)%7))};
 try{B.agVue=localStorage.getItem('bureauVue')||'j'}catch{B.agVue='j'}
 function plageAg(){if(B.agVue==='m'){const p=B.jour.slice(0,8)+'01',d=lundiB(p);return{debut:d,jours:42,cle:'m'+d}}const l=lundiB(B.jour);return{debut:l,jours:7,cle:'s'+l}}
-B.agC={};
-async function lireAg(P,T){const k=P.cle+'|'+T;const r=P.jours===7?await api('agendaEquipe',P.debut,T):await api('agendaPeriode',P.debut,P.jours,T);B.agC[k]={t:Date.now(),d:r.agendas};return r.agendas}
-function precharger(P,T){if(P.jours!==7)return;[7,-7].forEach(dj=>{const d=plus(P.debut,dj),Q={debut:d,jours:7,cle:'s'+d};if(!B.agC[Q.cle+'|'+T])lireAg(Q,T).catch(()=>{})})}
-function agPret(){const P=plageAg(),T=[...B.sel].sort(),k=P.cle+'|'+T;if(B.ag.k===k)return true;const c=B.agC[k];if(!c)return false;
-  B.ag={cle:P.cle,k,...c.d};if(Date.now()-c.t>60000)lireAg(P,T).then(d=>{if(B.ag.k===k&&S.vue==='bureau'&&B.onglet==='ag'&&!B.f&&!document.querySelector('.modal')){B.ag={cle:P.cle,k,...d};drawBureau()}}).catch(()=>{});return true}
+B.agC={};try{B.agC=JSON.parse(localStorage.getItem('agC')||'{}')}catch{}
+B.agEnCours={};
+const garderAg=()=>{try{const k=Object.keys(B.agC).sort((a,b)=>B.agC[b].t-B.agC[a].t).slice(0,10),o={};k.forEach(x=>o[x]=B.agC[x]);B.agC=o;localStorage.setItem('agC',JSON.stringify(o))}catch{}};
+async function lireAg(P){if(B.agEnCours[P.cle])return B.agEnCours[P.cle];const T=(B.noms||[]).map(p=>p.nom);
+  const pr=(P.jours===7?api('agendaEquipe',P.debut,T):api('agendaPeriode',P.debut,P.jours,T)).then(r=>{B.agC[P.cle]={t:Date.now(),d:r.agendas};garderAg();return r.agendas}).finally(()=>delete B.agEnCours[P.cle]);
+  B.agEnCours[P.cle]=pr;return pr}
+function precharger(P){if(P.jours!==7)return;[7,-7].forEach(dj=>{const d=plus(P.debut,dj),Q={debut:d,jours:7,cle:'s'+d};if(!B.agC[Q.cle])lireAg(Q).catch(()=>{})})}
+function agPret(){const P=plageAg(),c=B.agC[P.cle];if(!c||[...B.sel].some(n=>!c.d[n]))return false;B.ag={cle:P.cle,...c.d};
+  if(Date.now()-c.t>30000&&!B.agEnCours[P.cle])lireAg(P).then(d=>{if(B.ag.cle===P.cle&&S.vue==='bureau'&&B.onglet==='ag'&&!B.f&&!document.querySelector('.modal')){B.ag={cle:P.cle,...d};drawBureau()}}).catch(()=>{});return true}
 const evsDu=(n,k)=>(B.ag[n]?.ev||[]).filter(e=>e.d<=k&&(e.dFin||e.d)>=k);
 const moisFr=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
 const jSem=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
@@ -396,7 +401,7 @@ ${pretB(x)?'':`<label class="livl">🚚 Livraison prévue vers le <input type="d
   if(o==='ag'){
     if(!B.noms){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('ag');return}
     const V=B.agVue,l0=lundiB(B.jour),tAg=V==='m'?moisFr(B.jour):V==='s'?jSem(l0)+' – '+jSem(plus(l0,6)):(B.jour===auj()?'Aujourd’hui, ':'')+frJour(B.jour);
-    h+=`<div class="chipsB vues">${[['j','1 jour'],['s','1 semaine'],['m','1 mois']].map(([k,t])=>`<button data-bo="agvue" data-v="${k}" class="${V===k?'on':''}">${t}</button>`).join('')}${B.jour!==auj()?`<button data-bo="agauj">Aujourd’hui</button>`:''}</div><div class="jour bj"><button data-bo="jm">‹</button><b>${esc(tAg)}</b><button data-bo="jp">›</button></div><div class="chipsB">${B.noms.map(p=>`<button data-bo="tech" data-v="${esc(p.nom)}" class="${B.sel.has(p.nom)?'on':''}">${esc(p.nom)}</button>`).join('')}</div>`;
+    h+=`<div class="chipsB vues">${[['j','Jour'],['s','Semaine'],['m','Mois']].map(([k,t])=>`<button data-bo="agvue" data-v="${k}" class="${V===k?'on':''}">${t}</button>`).join('')}${B.jour!==auj()?`<button data-bo="agauj">Aujourd’hui</button>`:''}<button data-bo="agmaj" title="Relire Google Agenda">↻</button></div><div class="jour bj"><button data-bo="jm">‹</button><b>${esc(tAg)}</b><button data-bo="jp">›</button></div><div class="chipsB">${B.noms.map(p=>`<button data-bo="tech" data-v="${esc(p.nom)}" class="${B.sel.has(p.nom)?'on':''}">${esc(p.nom)}</button>`).join('')}</div>`;
     if(!agPret()){$('#app').innerHTML=h+'<p class="vide">Chargement de l’agenda…</p>';chargerB('ag');return}
     const FI={};(B.liste?.faits||[]).forEach(x=>String(x.evs||'').split(' | ').forEach(z=>{const i=z.indexOf(':');if(i>0)FI[z.slice(i+1)]=x}));
     const COUL={};B.noms.forEach(p=>COUL[p.nom]=p.coul||'#039be5');
@@ -491,6 +496,7 @@ async function bureauClic(d,b){
   if(o==='jm'||o==='jp'){const sgn=o==='jm'?-1:1;if(B.agVue==='m'){const d=new Date(B.jour.slice(0,8)+'15T12:00:00');d.setMonth(d.getMonth()+sgn);B.jour=d.toISOString().slice(0,8)+'01'}else B.jour=plus(B.jour,sgn*(B.agVue==='s'?7:1));return drawBureau()}
   if(o==='agvue'){B.agVue=d.v;try{localStorage.setItem('bureauVue',d.v)}catch{}return drawBureau()}
   if(o==='agauj'){B.jour=auj();return drawBureau()}
+  if(o==='agmaj'){b.disabled=true;b.textContent='…';try{await api('actualiserAgenda',[...B.sel]);B.agC={};B.ag={};garderAg();say('Agenda à jour ✓');chargerB('ag')}catch(e){say(e.message,6000);b.disabled=false;b.textContent='↻'}return}
   if(o==='agj'){B.jour=d.v;B.agVue='j';try{localStorage.setItem('bureauVue','j')}catch{}return drawBureau()}
   if(o==='tech'){B.sel.has(d.v)?B.sel.delete(d.v):B.sel.add(d.v);try{localStorage.setItem('bureauTechs',JSON.stringify([...B.sel]))}catch{}return drawBureau()}
   if(o==='planifier'){const x=B.liste.afaire.find(y=>y.id===d.id);if(!x)return;await chargerB('noms');
@@ -501,13 +507,13 @@ async function bureauClic(d,b){
   if(o==='ftech'){lireFormB();const T=B.f.techs;T.has(d.v)?T.delete(d.v):T.add(d.v);return drawBureau()}
   if(o==='fannul'){B.f=null;return drawBureau()}
   if(o==='frep'){if(!B.f.conf){lireFormB();B.f.conf=true;return drawBureau()}
-    b.disabled=true;try{await api('reprogrammer',B.f.tech,B.f.evId);say('Mise « À reprogrammer » ✓');B.f=null;B.liste=null;B.ag={};B.agC={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
+    b.disabled=true;try{await api('reprogrammer',B.f.tech,B.f.evId);say('Mise « À reprogrammer » ✓');B.f=null;B.liste=null;B.ag={};B.agC={};garderAg();chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='fok'){lireFormB();const F=B.f,V=F.v;if(F.multi&&!F.techs.size)return say('Choisis au moins un technicien');b.disabled=true;
     try{if(F.mode==='planifier'){const r=await api('planifier',{id:F.id,date:V.date,heure:V.heure,dureeMin:V.duree,journee:V.journee,jours:V.jours,techs:[...F.techs]});say(r.erreurs?.length?'Problème pour : '+r.erreurs.join(', '):'Planifiée ✓',5000)}
       else{if(F.statuts&&(F.q.materiel!==F.q0.materiel||F.q.prevenir!==F.q0.prevenir))await api('majAPlanifier',F.fid,{materiel:F.q.materiel,prevenir:F.q.prevenir});
         const bouge=JSON.stringify(V)!==JSON.stringify(F.v0)||[...F.techs].sort().join()!==F.t0;
         if(bouge)await api('deplacer',{nom:F.tech,evId:F.evId,date:V.date,heure:V.heure,dureeMin:V.duree,journee:V.journee,jours:V.jours,techs:[...F.techs]});say(bouge?'Déplacée ✓':'Enregistré ✓')}
-      B.f=null;B.liste=null;B.ag={};B.agC={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
+      B.f=null;B.liste=null;B.ag={};B.agC={};garderAg();chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='fini'||o==='pasfini'){if(o==='fini'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Touche encore';b.classList.add('rouge');setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='✔️ Déjà faite';b.classList.remove('rouge')}},4000);return}
     b.disabled=true;try{await api('terminerAPlanifier',d.id,o==='fini');say(o==='fini'?'Marquée comme déjà faite ✓':'Remise à programmer ✓');B.liste=null;chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='dvetat'){B.dvEtat=d.v;return drawBureau()}

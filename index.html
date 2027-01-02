@@ -92,7 +92,15 @@ details.hd summary{list-style:none;cursor:pointer;position:relative;padding-righ
 .bc{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px #0002;margin-bottom:10px}.bc.ev{cursor:pointer}.bh{margin:14px 2px 8px;font-size:16px}.bh small{color:var(--soft);font-weight:400}.duo2{display:flex;gap:8px;margin-top:8px}.duo2>*{flex:1;min-width:0}.bc select,.bc input[type=date],.bc input[type=time],.bc input[type=number]{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}
 .btn2.plein{width:100%;margin-top:8px}.chipsB{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.chipsB button{border:1.5px solid var(--ligne);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700}.chipsB button.on{background:var(--bleu);color:#fff;border-color:var(--bleu)}.bj{margin-bottom:8px}.bj b{color:var(--bleu)}.bj button{background:var(--bleu)}.cb{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:8px}.rep{font-size:13px;color:#8a5300;margin-top:3px}.bc label{display:block;font-weight:700;margin:10px 0 4px;font-size:14px}
 #app .btn2.bleu,.modal .btn2.bleu{background:var(--bleu);color:#fff;border-color:var(--bleu)}details.dv summary{list-style:none;cursor:pointer}details.dv summary::-webkit-details-marker{display:none}.bc textarea{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px}
-.modal .bc input,.modal .bc select{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}.modal label{display:block;font-weight:600;margin:8px 0 3px}.vues button{flex:1}.bh.auj{color:var(--bleu)}.bh[data-bo]{cursor:pointer}.qui{color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
+.modal .bc input,.modal .bc select{width:100%;box-sizing:border-box;font:inherit;padding:9px;border:1.5px solid var(--ligne);border-radius:10px;background:#fff}.modal label{display:block;font-weight:600;margin:8px 0 3px}.gcal{background:#fff;border:1px solid #d5d9df;border-radius:12px;overflow:auto;max-height:calc(100vh - 270px);position:relative;-webkit-overflow-scrolling:touch}
+.gh,.gad,.gb{display:grid}.gh{position:sticky;top:0;z-index:4;background:#fff;border-bottom:1px solid #d5d9df}.ghc{padding:8px 4px;text-align:center;font-weight:700;font-size:13px;text-transform:capitalize;border-left:1px solid #eceef1}.ghc.auj{color:#1a73e8}.gn{display:block;font-style:normal;font-size:20px;font-weight:500;line-height:1.3}.ghc.auj .gn{background:#1a73e8;color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;margin:2px auto 0}.ghc[data-bo]{cursor:pointer}
+.gad{border-bottom:1px solid #d5d9df;position:sticky;top:0;z-index:3;background:#fff}.gad>div{border-left:1px solid #eceef1;padding:2px;min-width:0}.gtl{font-size:10px;color:#70757a;padding:4px 2px;text-align:right}
+.gj{color:#fff;border-radius:4px;font-size:11px;padding:2px 5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.gb{position:relative}.gt{position:relative}.gt span{position:absolute;right:6px;font-size:10px;color:#70757a;transform:translateY(-6px)}
+.gc{position:relative;border-left:1px solid #eceef1;background-image:linear-gradient(#eceef1 1px,transparent 1px)}
+.gev.s{font-size:10px;padding:1px 3px}.gev{position:absolute;color:#fff;border-radius:6px;padding:2px 5px;font-size:11px;line-height:1.25;overflow:hidden;cursor:pointer;box-shadow:0 1px 2px #0003;border:1px solid #fff}
+.gev b{font-weight:700}.gq{background:#0003;border-radius:4px;padding:0 3px;font-weight:700}.gnow{position:absolute;left:0;right:0;border-top:2px solid #ea4335;z-index:2}.gnow:before{content:'';position:absolute;left:-5px;top:-6px;width:10px;height:10px;border-radius:50%;background:#ea4335}
+.vues button{flex:1}.bh.auj{color:var(--bleu)}.bh[data-bo]{cursor:pointer}.qui{color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700}
 .mois{background:#fff;border-radius:12px;overflow:hidden;border:1px solid #d5d9df}.mh,.mg{display:grid;grid-template-columns:repeat(7,1fr)}.mh b{font-size:12px;text-align:center;padding:6px 0;background:#1f3864;color:#fff}
 .mj{min-height:74px;border-right:1px solid #e3e6ea;border-bottom:1px solid #e3e6ea;padding:3px;cursor:pointer;overflow:hidden}.mj.hors{background:#f5f6f8;opacity:.6}.mj.auj{background:#e8f0fe}.mn{font-size:12px;font-weight:700;display:block;margin-bottom:2px}
 .mj i{display:block;font-style:normal;font-size:10px;line-height:1.3;color:#fff;border-radius:4px;padding:0 3px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mj em{font-size:10px;font-style:normal;color:#555}
@@ -346,15 +354,15 @@ ${c.doublons?.length?`<p class="note dbl">🔗 Ce client a ${c.doublons.length+1
 
 /* ---------- bureau sur mobile (rôles bureau et admin) ---------- */
 const estBureau=()=>['bureau','admin'].includes(AUTH?.acces);
-const MATB={acommander:'À commander',commande:'Commandé',livre:'Livré',prepare:'Préparé',pasbesoin:'Pas besoin'};
+const MATB={acommander:'À commander',commande:'Commandé',stock:'Stock dépôt',livre:'Livré',prepare:'Préparé',pasbesoin:'Pas besoin'};
 const PREVB={'':'Client : ?',non:'Pas besoin de prévenir',oui:'Client à prévenir',fait:'Client prévenu ✓'};
-const pretB=x=>['livre','prepare','pasbesoin'].includes(x.materiel);
+const pretB=x=>['stock','livre','prepare','pasbesoin'].includes(x.materiel);
 const B={onglet:'liste',liste:null,noms:null,sel:null,jour:auj(),ag:{},cr:null,f:null,dv:null,dvEtat:'tous',dvQ:'',eq:null};
 const dureeB=m=>m>=480?Math.round(m/480*10)/10+' j':m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60:''):m+' min';
 async function chargerB(quoi){try{
   if(quoi==='liste'||(!B.liste&&['liste','ag','noms'].includes(quoi)))B.liste=await api('aPlanifier');
   if(!B.noms){B.noms=(await appel('noms')).filter(p=>!p.bureau);if(!B.sel){let m=[];try{m=JSON.parse(localStorage.getItem('bureauTechs')||'[]')}catch{}B.sel=new Set(m.length?m:B.noms.map(p=>p.nom))}}
-  if(quoi==='ag'){const P=plageAg();const r=P.jours===7?await api('agendaEquipe',P.debut,[...B.sel]):await api('agendaPeriode',P.debut,P.jours,[...B.sel]);B.ag={cle:P.cle,...r.agendas}}
+  if(quoi==='ag'){const P=plageAg(),T=[...B.sel].sort();B.ag={cle:P.cle,k:P.cle+'|'+T,...await lireAg(P,T)};precharger(P,T)}
   if(quoi==='cr')B.cr=await api('rapportsBureau');
   if(quoi==='dv')B.dv=await api('suiviDevis');
   if(quoi==='eq')B.eq=await api('prixEmployes');
@@ -362,6 +370,11 @@ async function chargerB(quoi){try{
 const lundiB=k=>{const d=new Date(k+'T12:00:00');return plus(k,-((d.getDay()+6)%7))};
 try{B.agVue=localStorage.getItem('bureauVue')||'j'}catch{B.agVue='j'}
 function plageAg(){if(B.agVue==='m'){const p=B.jour.slice(0,8)+'01',d=lundiB(p);return{debut:d,jours:42,cle:'m'+d}}const l=lundiB(B.jour);return{debut:l,jours:7,cle:'s'+l}}
+B.agC={};
+async function lireAg(P,T){const k=P.cle+'|'+T;const r=P.jours===7?await api('agendaEquipe',P.debut,T):await api('agendaPeriode',P.debut,P.jours,T);B.agC[k]={t:Date.now(),d:r.agendas};return r.agendas}
+function precharger(P,T){if(P.jours!==7)return;[7,-7].forEach(dj=>{const d=plus(P.debut,dj),Q={debut:d,jours:7,cle:'s'+d};if(!B.agC[Q.cle+'|'+T])lireAg(Q,T).catch(()=>{})})}
+function agPret(){const P=plageAg(),T=[...B.sel].sort(),k=P.cle+'|'+T;if(B.ag.k===k)return true;const c=B.agC[k];if(!c)return false;
+  B.ag={cle:P.cle,k,...c.d};if(Date.now()-c.t>60000)lireAg(P,T).then(d=>{if(B.ag.k===k&&S.vue==='bureau'&&B.onglet==='ag'&&!B.f&&!document.querySelector('.modal')){B.ag={cle:P.cle,k,...d};drawBureau()}}).catch(()=>{});return true}
 const evsDu=(n,k)=>(B.ag[n]?.ev||[]).filter(e=>e.d<=k&&(e.dFin||e.d)>=k);
 const moisFr=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
 const jSem=k=>new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
@@ -384,19 +397,18 @@ ${pretB(x)?'':`<label class="livl">🚚 Livraison prévue vers le <input type="d
     if(!B.noms){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('ag');return}
     const V=B.agVue,l0=lundiB(B.jour),tAg=V==='m'?moisFr(B.jour):V==='s'?jSem(l0)+' – '+jSem(plus(l0,6)):(B.jour===auj()?'Aujourd’hui, ':'')+frJour(B.jour);
     h+=`<div class="chipsB vues">${[['j','1 jour'],['s','1 semaine'],['m','1 mois']].map(([k,t])=>`<button data-bo="agvue" data-v="${k}" class="${V===k?'on':''}">${t}</button>`).join('')}${B.jour!==auj()?`<button data-bo="agauj">Aujourd’hui</button>`:''}</div><div class="jour bj"><button data-bo="jm">‹</button><b>${esc(tAg)}</b><button data-bo="jp">›</button></div><div class="chipsB">${B.noms.map(p=>`<button data-bo="tech" data-v="${esc(p.nom)}" class="${B.sel.has(p.nom)?'on':''}">${esc(p.nom)}</button>`).join('')}</div>`;
-    if(B.ag.cle!==plageAg().cle){$('#app').innerHTML=h+'<p class="vide">Chargement de l’agenda…</p>';chargerB('ag');return}
+    if(!agPret()){$('#app').innerHTML=h+'<p class="vide">Chargement de l’agenda…</p>';chargerB('ag');return}
     const FI={};(B.liste?.faits||[]).forEach(x=>String(x.evs||'').split(' | ').forEach(z=>{const i=z.indexOf(':');if(i>0)FI[z.slice(i+1)]=x}));
     const COUL={};B.noms.forEach(p=>COUL[p.nom]=p.coul||'#039be5');
     const carteEv=(n,e,x)=>`<div class="bc ev" data-bo="ev" data-tech="${esc(n)}" data-id="${esc(e.id)}" style="border-left:5px solid ${esc(e.coul||COUL[n]||'#039be5')}"><b>${e.deb?esc(e.deb+'–'+e.fin):'Journée'}</b> · <span class="qui" style="background:${esc(COUL[n])}">${esc(n)}</span> ${esc(e.titre)}${e.lieu?`<div class="note">${esc(e.lieu)}</div>`:''}${x?`<div class="note">${pretB(x)?'':'📦 matériel pas prêt · '}${x.prevenir==='oui'?'📞 client à prévenir':x.prevenir==='fait'?'✅ client prévenu':''}</div>`:''}</div>`;
-    if(V==='s'){for(let i=0;i<7;i++){const k=plus(l0,i),L=[];[...B.sel].forEach(n=>evsDu(n,k).forEach(e=>L.push([n,e])));if(i===6&&!L.length)continue;L.sort((a,b)=>(a[1].deb||'').localeCompare(b[1].deb||''));
-        h+=`<h3 class="bh ${k===auj()?'auj':''}" data-bo="agj" data-v="${k}">${esc(frJour(k))} <small>${L.length?L.length+' rendez-vous':'rien'}</small></h3>`+L.map(([n,e])=>carteEv(n,e,FI[e.id])).join('')}
-      document.body.classList.remove('bureau-large');$('#app').innerHTML=h;return}
+    if(V==='s'){const cols=[];for(let i=0;i<7;i++){const k=plus(l0,i),L=[];[...B.sel].forEach(n=>evsDu(n,k).forEach(e=>L.push([n,e])));if(i>=5&&!L.length)continue;cols.push({t:new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short'}).replace('.',''),n:+k.slice(8),k,L,auj:k===auj(),j:k})}
+      h+=grille(cols,COUL,FI,true);$('#app').innerHTML=h;document.body.classList.add('bureau-large');finGrille();return}
     if(V==='m'){const P=plageAg(),m=B.jour.slice(0,7);h+=`<div class="mois"><div class="mh">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(t=>`<b>${t}</b>`).join('')}</div><div class="mg">`;
       for(let i=0;i<42;i++){const k=plus(P.debut,i);if(i===35&&k.slice(0,7)!==m)break;const L=[];[...B.sel].forEach(n=>evsDu(n,k).forEach(e=>L.push([n,e])));L.sort((a,b)=>(a[1].deb||'').localeCompare(b[1].deb||''));
         h+=`<div class="mj ${k.slice(0,7)!==m?'hors':''} ${k===auj()?'auj':''}" data-bo="agj" data-v="${k}"><span class="mn">${+k.slice(8)}</span>${L.slice(0,4).map(([n,e])=>`<i style="background:${esc(e.coul||COUL[n])}" title="${esc(n+' · '+e.titre)}">${esc((e.deb?e.deb+' ':'')+e.titre)}</i>`).join('')}${L.length>4?`<em>+${L.length-4}</em>`:''}</div>`}
       h+=`</div></div><p class="note">Touche un jour pour voir le détail.</p>`;document.body.classList.add('bureau-large');$('#app').innerHTML=h;return}
-    [...B.sel].forEach(n=>{const evsJ=evsDu(n,B.jour).sort((a,b)=>(a.deb||'').localeCompare(b.deb||''));
-      h+=`<h3 class="bh">${esc(n)} <small>${evsJ.length?evsJ.length+' rendez-vous':'rien de prévu'}</small></h3>`+evsJ.map(e=>{const x=FI[e.id];return`<div class="bc ev" data-bo="ev" data-tech="${esc(n)}" data-id="${esc(e.id)}" style="border-left:5px solid ${esc(e.coul||'#039be5')}"><b>${e.deb?esc(e.deb+'–'+e.fin):'Journée'}</b> · ${esc(e.titre)}${e.lieu?`<div class="note">${esc(e.lieu)}</div>`:''}${x?`<div class="note">${pretB(x)?'':'📦 matériel pas prêt · '}${x.prevenir==='oui'?'📞 client à prévenir':x.prevenir==='fait'?'✅ client prévenu':''}</div>`:''}</div>`}).join('')});
+    const cols=[...B.sel].map(n=>({t:n,k:B.jour,L:evsDu(n,B.jour).map(e=>[n,e]),auj:B.jour===auj()}));
+    h+=cols.length?grille(cols,COUL,FI,false):'<p class="note">Choisis au moins un technicien.</p>';$('#app').innerHTML=h;document.body.classList.toggle('bureau-large',cols.length>3);finGrille();return
   }
   if(o==='cr'){
     if(!B.cr){$('#app').innerHTML=h+'<p class="vide">Chargement…</p>';chargerB('cr');return}
@@ -444,6 +456,23 @@ async function majCasePe(el,v){const P=B.eq;if(!P)return;const i=P.lignes.indexO
   try{await api('majPrixEmploye',+el.dataset.pe,+el.dataset.c,P.vals[i][0].trim(),v);say('Enregistré ✓');B.eq=null;chargerB('eq')}catch(er){say('Pas enregistré : '+er.message,6000);B.eq=null;chargerB('eq')}}
 document.addEventListener('keydown',e=>{const t=e.target;if(t.classList?.contains('dvt')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();t.blur()}});
 setInterval(()=>{if(S.vue==='bureau'&&B.onglet==='dv'&&B.dv&&!document.hidden&&!document.activeElement?.closest?.('.dvwrap,.modal,#dvq')&&!document.querySelector('.modal')){chargerB('dv')}},90000);
+const PXH=48;
+function grille(cols,COUL,FI,semaine){const mn=t=>{const m=String(t||'').match(/(\d+):(\d+)/);return m?+m[1]*60+ +m[2]:0};
+  let h0=7,h1=19;cols.forEach(c=>c.L.forEach(([n,e])=>{if(!e.deb)return;const a=e.d===c.k?mn(e.deb):0,b=(e.dFin||e.d)===c.k?mn(e.fin):1440;h0=Math.min(h0,Math.floor(a/60));h1=Math.max(h1,Math.ceil(b/60))}));
+  h0=Math.max(0,h0);h1=Math.min(24,Math.max(h1,h0+1));const H=(h1-h0)*PXH;
+  const bloc=(n,e,a,b,g,lane,nb)=>{const x=FI[e.id],top=(a-h0*60)*PXH/60,ht=Math.max(20,(b-a)*PXH/60-2);
+    return`<div class="gev ${semaine?'s':''}" data-bo="ev" data-tech="${esc(n)}" data-id="${esc(e.id)}" style="top:${top}px;height:${ht}px;left:calc(${lane*100/nb}% + 1px);width:calc(${100/nb}% - 3px);background:${esc(e.coul||COUL[n]||'#039be5')}"><b>${esc(e.deb)}${ht>34?'–'+esc(e.fin):''}</b> ${semaine?`<span class="gq">${esc(n)}</span> `:''}${esc(e.titre)}${x?`${pretB(x)?'':' 📦'}${x.prevenir==='oui'?' 📞':''}`:''}</div>`};
+  const colHtml=c=>{const T=[],J=[];c.L.forEach(([n,e])=>{if(!e.deb)J.push([n,e]);else{const a=e.d===c.k?mn(e.deb):0,b=(e.dFin||e.d)===c.k?mn(e.fin):1440;T.push({n,e,a:Math.max(a,h0*60),b:Math.min(Math.max(b,a+15),h1*60)})}});
+    T.sort((x,y)=>x.a-y.a||y.b-x.b);let out='',grp=[],fin=-1,lanes=[];
+    const flush=()=>{grp.forEach(o=>out+=bloc(o.n,o.e,o.a,o.b,0,o.l,lanes.length));grp=[];lanes=[]};
+    T.forEach(o=>{if(o.a>=fin&&grp.length)flush();let l=lanes.findIndex(z=>z<=o.a);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=o.b;o.l=l;grp.push(o);fin=Math.max(fin,o.b)});flush();
+    let now='';if(c.auj){const d=new Date(),m=d.getHours()*60+d.getMinutes();if(m>=h0*60&&m<=h1*60)now=`<div class="gnow" style="top:${(m-h0*60)*PXH/60}px"></div>`}
+    return{T:out+now,J:J.map(([n,e])=>`<div class="gj" data-bo="ev" data-tech="${esc(n)}" data-id="${esc(e.id)}" style="background:${esc(e.coul||COUL[n]||'#039be5')}">${semaine?`<span class="gq">${esc(n)}</span> `:''}${esc(e.titre)}</div>`).join('')}};
+  const C=cols.map(colHtml),aJ=C.some(c=>c.J),w=`grid-template-columns:44px repeat(${cols.length},minmax(${semaine?46:110}px,1fr))`;
+  return`<div class="gcal" id="gcal"><div class="gh" style="${w}"><div></div>${cols.map(c=>`<div class="ghc ${c.auj?'auj':''}" ${c.j?`data-bo="agj" data-v="${c.j}"`:''}>${esc(c.t)}${c.n?`<i class="gn">${c.n}</i>`:''}</div>`).join('')}</div>
+${aJ?`<div class="gad" style="${w}"><div class="gtl">jour</div>${C.map(c=>`<div>${c.J}</div>`).join('')}</div>`:''}
+<div class="gb" style="${w};height:${H}px"><div class="gt">${Array.from({length:h1-h0},(_,i)=>`<span style="top:${i*PXH}px">${h0+i}h</span>`).join('')}</div>${C.map(c=>`<div class="gc" style="background-size:100% ${PXH}px">${c.T}</div>`).join('')}</div></div>`}
+function finGrille(){const g=$('#gcal');if(!g)return;const d=new Date(),h=(B.jour===auj()?Math.max(7,d.getHours()-1):7);const t=[...g.querySelectorAll('.gt span')].find(x=>x.textContent===h+'h');if(t)g.scrollTop=t.offsetTop}
 const sansAcc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function formB(){const F=B.f,V=F.v;
   return`<div class="bc"><h3 style="margin:0 0 4px">${F.t?`<span class="badge ${esc(F.t)}">${esc(F.t)} ${esc(F.num)}</span> `:''}${esc(F.titre)}</h3><div class="note">${esc(F.lieu||'')}</div>
@@ -463,7 +492,7 @@ async function bureauClic(d,b){
   if(o==='agvue'){B.agVue=d.v;try{localStorage.setItem('bureauVue',d.v)}catch{}return drawBureau()}
   if(o==='agauj'){B.jour=auj();return drawBureau()}
   if(o==='agj'){B.jour=d.v;B.agVue='j';try{localStorage.setItem('bureauVue','j')}catch{}return drawBureau()}
-  if(o==='tech'){B.sel.has(d.v)?B.sel.delete(d.v):B.sel.add(d.v);try{localStorage.setItem('bureauTechs',JSON.stringify([...B.sel]))}catch{}B.ag={};return drawBureau()}
+  if(o==='tech'){B.sel.has(d.v)?B.sel.delete(d.v):B.sel.add(d.v);try{localStorage.setItem('bureauTechs',JSON.stringify([...B.sel]))}catch{}return drawBureau()}
   if(o==='planifier'){const x=B.liste.afaire.find(y=>y.id===d.id);if(!x)return;await chargerB('noms');
     B.f={mode:'planifier',id:x.id,t:x.t,num:x.num,titre:x.client||x.titre,lieu:x.adresse,multi:true,techs:new Set(),statuts:false,q:{},v:{date:plus(auj(),1),journee:x.dur>=480,heure:'08:00',duree:Math.min(480,Math.max(30,Math.round((x.dur||120)/30)*30)),jours:Math.max(1,Math.round((x.dur||480)/480))}};return drawBureau()}
   if(o==='ev'){say('Ouverture…',0);try{const I=await api('infoPlanifie',d.tech,d.id);say('');const F=I.fiche;
@@ -472,13 +501,13 @@ async function bureauClic(d,b){
   if(o==='ftech'){lireFormB();const T=B.f.techs;T.has(d.v)?T.delete(d.v):T.add(d.v);return drawBureau()}
   if(o==='fannul'){B.f=null;return drawBureau()}
   if(o==='frep'){if(!B.f.conf){lireFormB();B.f.conf=true;return drawBureau()}
-    b.disabled=true;try{await api('reprogrammer',B.f.tech,B.f.evId);say('Mise « À reprogrammer » ✓');B.f=null;B.liste=null;B.ag={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
+    b.disabled=true;try{await api('reprogrammer',B.f.tech,B.f.evId);say('Mise « À reprogrammer » ✓');B.f=null;B.liste=null;B.ag={};B.agC={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='fok'){lireFormB();const F=B.f,V=F.v;if(F.multi&&!F.techs.size)return say('Choisis au moins un technicien');b.disabled=true;
     try{if(F.mode==='planifier'){const r=await api('planifier',{id:F.id,date:V.date,heure:V.heure,dureeMin:V.duree,journee:V.journee,jours:V.jours,techs:[...F.techs]});say(r.erreurs?.length?'Problème pour : '+r.erreurs.join(', '):'Planifiée ✓',5000)}
       else{if(F.statuts&&(F.q.materiel!==F.q0.materiel||F.q.prevenir!==F.q0.prevenir))await api('majAPlanifier',F.fid,{materiel:F.q.materiel,prevenir:F.q.prevenir});
         const bouge=JSON.stringify(V)!==JSON.stringify(F.v0)||[...F.techs].sort().join()!==F.t0;
         if(bouge)await api('deplacer',{nom:F.tech,evId:F.evId,date:V.date,heure:V.heure,dureeMin:V.duree,journee:V.journee,jours:V.jours,techs:[...F.techs]});say(bouge?'Déplacée ✓':'Enregistré ✓')}
-      B.f=null;B.liste=null;B.ag={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
+      B.f=null;B.liste=null;B.ag={};B.agC={};chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='fini'||o==='pasfini'){if(o==='fini'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr ? Touche encore';b.classList.add('rouge');setTimeout(()=>{if(b.isConnected){b.dataset.ok='';b.textContent='✔️ Déjà faite';b.classList.remove('rouge')}},4000);return}
     b.disabled=true;try{await api('terminerAPlanifier',d.id,o==='fini');say(o==='fini'?'Marquée comme déjà faite ✓':'Remise à programmer ✓');B.liste=null;chargerB('liste')}catch(e){say(e.message,6000);b.disabled=false}return}
   if(o==='dvetat'){B.dvEtat=d.v;return drawBureau()}
